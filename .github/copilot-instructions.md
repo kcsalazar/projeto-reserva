@@ -1,8 +1,9 @@
 # Instruções do Projeto para o GitHub Copilot — UniReserva
 
 **Sistema:** **UniReserva**
-**Resumo:** Sistema universitário em Node.js 22 (ESM) para cadastro de recursos acadêmicos (Laboratórios, Auditórios e Equipamentos) e agendamento de reservas com detecção de conflitos de horário e políticas de 
-> Regra central: o agente propõe; o grupo decide, revisa e responde.validação específicas por categoria via padrão de projeto **Strategy**.
+**Resumo:** Sistema universitário em Node.js 22 (ESM) para cadastro de recursos e agendamento de reservas com detecção de conflitos e políticas por categoria via Strategy.
+
+> O agente propõe. O grupo revisa, decide e responde pelo código integrado.
 
 ---
 
@@ -19,13 +20,14 @@ Respeite estritamente a separação em 4 camadas dentro de `src/` (`ADR-001` e `
 - `src/strategies/`: Implementações do padrão **Strategy** (`LaboratorioReservaStrategy.js`, `AuditorioReservaStrategy.js`, `EquipamentoReservaStrategy.js`). Cada estratégia expõe o método `validar(dadosReserva, recurso)`.
 - `src/repositories/`: Persistência em memória (`RecursoRepository.js`, `ReservaRepository.js`) usando `Map`.
 - `src/services/`: Serviços de aplicação (`RecursoService.js`, `ReservaService.js`) que orquestram repositórios e estratégias.
+- **Histórico (ADR-003):** Encaminhe as mutações aos serviços e registre seus eventos pelo `HistoricoService`. Preserve a autoria, os estados e a consulta após exclusão.
 - `src/index.js`: Exporta as classes públicas do sistema para consumo pelos testes e clientes.
 
 ## 3. Comandos do Projeto
 
 - **Instalar dependências:** `npm ci`
 - **Rodar todos os testes automatizados:** `npm test` (executa `node --test`)
-- **Rodar análise estática (lint):** `npm run lint` (executa `npx eslint .`)
+- **Rodar análise estática (lint):** `npm run lint` (executa `eslint . --max-warnings=0`)
 
 ## 4. Convenções de Código
 

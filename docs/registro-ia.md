@@ -21,3 +21,9 @@
 - **Total de créditos consumidos na Entrega Parcial 01:** `0` créditos em todas as contas do grupo.
 - **Reserva para as Sprints 1 a 3 e mudança surpresa:** `200` créditos disponíveis por integrante (total de `1.000` créditos somados nos 5 integrantes da equipe).
 - **Estratégia de economia configurada:** Sessões curtas, uma única história por sessão, testes escritos previamente pelo humano (TDD) e arquivos `.github/copilot-instructions.md` + `.github/agents/` enxutos para minimizar leitura desnecessária de tokens.
+
+## Fechamento e mudança surpresa · 02/12/2026
+
+| Data | Solicitante | Tarefa | Ferramenta usada | Resultado e revisão | Créditos do Copilot |
+| --- | --- | --- | --- | --- | --- |
+| 02/12/2026 | Eduardo Marcelo Plovas | RF-01 a RF-08 e histórico de alterações | Codex (ChatGPT) | Escreveu e executou testes de regressão, implementou serviços e menu, documentou impacto e refatorou a validação de agendamento. Alterações propostas para revisão humana no PR. | 0 nesta execução. O Copilot não foi acionado neste ambiente. |

@@ -4,7 +4,7 @@
 
 ## 1. O que será testado
 
-Serão testados todos os requisitos funcionais (`RF-01` a `RF-06`) e não funcionais (`RNF-01` a `RNF-04`) especificados em [`specs/requisitos.md`](../specs/requisitos.md), abrangendo:
+Serão testados todos os requisitos funcionais (`RF-01` a `RF-08`) e não funcionais (`RNF-01` a `RNF-04`) especificados em [`specs/requisitos.md`](../specs/requisitos.md), abrangendo:
 - **Gerenciamento de Recursos (`RF-01`):** Cadastro válido de laboratórios, auditórios e equipamentos, listagem geral e rejeição de códigos duplicados, capacidades inválidas ou tipos inexistentes.
 - **Detecção de Conflitos e Disponibilidade (`RF-02`, `RF-03`):** Criação de reservas sem sobreposição, bloqueio de reservas com sobreposição total ou parcial de horário no mesmo recurso, rejeição de recursos inativos e consulta de recursos livres por janela de tempo.
 - **Políticas de Validação via Padrão *Strategy* (`RF-04`, `RNF-04`):**
@@ -20,7 +20,7 @@ Serão testados todos os requisitos funcionais (`RF-01` a `RF-06`) e não funcio
 | Nível | Onde | Quem escreve |
 |---|---|---|
 | **Unidade** | `test/strategy.test.js` e `test/recurso.test.js` (testando entidades de domínio, repositórios e cada classe *Strategy* isoladamente com `node --test`) | Integrante responsável pela história (humano), antes de pedir a implementação ao agente |
-| **Aceitação / Integração de Serviços** | `test/reserva.test.js` (testando os fluxos completos de `ReservaService` e `RecursoService` contra os critérios de aceitação de `RF-01` a `RF-06` e `RNF-01`) | Integrante responsável pela história em conjunto com o QA/PO, antes da codificação |
+| **Aceitação / Integração de Serviços** | `test/reserva.test.js` (testando os fluxos completos de `ReservaService` e `RecursoService` contra os critérios de aceitação de `RF-01` a `RF-08` e `RNF-01`) | Integrante responsável pela história em conjunto com o QA/PO, antes da codificação |
 | **Análise estática (lint)** | Configurado em `eslint.config.js` e executado sobre `src/**/*.js` e `test/**/*.js` via `npm run lint` e no GitHub Actions (`.github/workflows/ci.yml`) | Configurado pelo Arquiteto Técnico na Sprint 1 e verificado automaticamente a cada commit/PR |
 
 ## 3. TDD (Desenvolvimento Guiado por Testes)
@@ -48,7 +48,7 @@ Serão testados todos os requisitos funcionais (`RF-01` a `RF-06`) e não funcio
 ## 6. Critério para encerrar
 
 A fase de testes de cada história e da entrega final só é considerada encerrada quando:
-1. Todos os requisitos funcionais (`RF-01` a `RF-06`) e não funcionais (`RNF-01` a `RNF-04`) estiverem cobertos por testes automatizados listados na matriz de rastreabilidade de `specs/requisitos.md`.
+1. Todos os requisitos funcionais (`RF-01` a `RF-08`) e não funcionais (`RNF-01` a `RNF-04`) estiverem cobertos por testes automatizados listados na matriz de rastreabilidade de `specs/requisitos.md`.
 2. `100%` dos testes automatizados (`npm test`) passarem sem falhas ou testes ignorados (`skip`).
 3. A análise estática (`npm run lint`) retornar `0` erros e `0` avisos.
 4. O workflow de CI no GitHub Actions estiver aprovado (verde) na branch principal (`main`) e na branch de entrega.
@@ -64,3 +64,10 @@ A fase de testes de cada história e da entrega final só é considerada encerra
 | US-02 | RNF-01 | Com 1.000 reservas cadastradas em memória, a verificação de conflito e a criação de uma nova reserva devem levar menos de 50 ms no total. | Sim |
 | US-04 | RF-04 | Um pedido válido nos demais aspectos para usar um laboratório por 5 horas deve ser recusado porque ultrapassa o limite de 4 horas. | Sim |
 | US-04 | RF-04 | Um pedido válido nos demais aspectos para usar um auditório com apenas 6 horas de antecedência deve ser recusado porque a antecedência mínima é de 24 horas. | Sim |
+
+## 8. Regressão da mudança surpresa
+
+- **Testes de componentes:** `test/historico.test.js` exercita os serviços com relógio determinístico e repositórios em memória. Verifica criação, edição, exclusão, cancelamento, consulta filtrada e ausência de eventos em operações recusadas.
+- **Teste de sistema:** no menu, cadastrar um recurso, editar o nome, excluí-lo e consultar seu histórico. A consulta deve mostrar a sequência de três operações com autor, horário e estados. O README descreve o percurso.
+- **Aceitação e cronograma:** os critérios de RF-07 e RF-08 e o plano de capacidade estão na [análise de impacto](mudanca-surpresa-historico.md). A regressão do RNF-01 continua cobrindo o limite de 50 ms para criação sobre 1.000 reservas.
+- **Registro:** o CI executa todos os testes e o lint. No PR, anotar requisito, resultado esperado, resultado observado, data e link da execução.

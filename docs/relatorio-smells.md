@@ -28,3 +28,10 @@ Durante a revisão humana dos Pull Requests e com auxílio do agente `Revisor`, 
 - **Depois:** Será registrado o snippet refatorado aplicando extração de método/constantes e isolamento via padrão *Strategy*.
 - **Por que melhorou:** Redução da complexidade ciclomática, eliminação de números mágicos e aderência estrita ao `ADR-002`.
 - **Como sabemos que o comportamento não mudou:** Execução integral da suíte `npm test` (`node --test`) e `npm run lint` antes e depois da refatoração, mantendo 100% dos testes verdes no pipeline de CI.
+
+## Refatoração realizada · validação do agendamento
+
+- **Trecho anterior:** no commit de implementação, `agendar` e `editar` em [ReservaService.js](../src/services/ReservaService.js) repetiam a busca do recurso, a validação do estado e do conflito e a seleção da Strategy.
+- **Mau cheiro:** código duplicado. Uma correção no agendamento poderia se perder na edição.
+- **Alteração:** os dois métodos passaram a usar `#validarAgendamento`. A edição passa o ID da própria reserva para que a busca exclua esse item.
+- **Evidência:** a suíte passou antes e depois da refatoração. Inclui [sobreposição e horários consecutivos](../test/reserva.test.js), [políticas por categoria](../test/strategy.test.js) e [edição sobreposta e histórico](../test/historico.test.js).

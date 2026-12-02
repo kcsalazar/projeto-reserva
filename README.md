@@ -17,17 +17,34 @@
 - **Felipe Vieira da Rosa** ([@FAVirConta2](https://github.com/FAVirConta2)) — **Engenheiro de Qualidade (QA)** e Desenvolvedor
 - **Nickolas Rodrigues Cabral** ([@NickolasRC](https://github.com/NickolasRC)) — **DevOps / CI, Auditoria de IA** e Desenvolvedor
 
-**Como executar:**
+## Como executar
+
+Pré-requisito: Node.js 22 e npm. Na raiz do repositório, execute:
+
 ```bash
-# 1. Instalar as dependências (requer Node.js v22+)
 npm ci
+npm start
+```
 
-# 2. Executar a análise estática de código (ESLint)
+No PowerShell, se `npm.ps1` estiver bloqueado, use `npm.cmd ci` e `npm.cmd start`.
+O UniReserva abre um menu de terminal. A sessão começa vazia e mantém dados e histórico em memória até sair.
+
+### Demonstração da mudança surpresa
+
+1. Na opção **1**, cadastre o laboratório `LAB-01`, nome `Laboratório 1`, tipo `LABORATORIO`, capacidade `20`, ativo `S`, autor `Eduardo`.
+2. Na opção **3**, informe `LAB-01`, mude o nome para `Laboratório de Redes` e pressione Enter nos demais campos de edição. Informe `Eduardo` como autor.
+3. Na opção **4**, exclua `LAB-01` como `Eduardo`.
+4. Na opção **11**, filtre por `RECURSO` e `LAB-01`, deixando os demais filtros em branco. O histórico apresenta os eventos de criação, edição e exclusão com os campos `autor`, `quando`, `antes` e `depois`.
+5. Para testar reservas, cadastre outro recurso e use a opção **5**. Informe o período em ISO 8601 com fuso, como `2026-12-04T08:00:00-03:00`. Use as opções **6**, **7**, **8**, **9** e **10** para disponibilidade, edição, cancelamento, exclusão e agenda. A opção **0** encerra a sessão.
+
+Validação automatizada:
+
+```bash
 npm run lint
-
-# 3. Executar a suíte de testes automatizados (Unidade e Aceitação)
 npm test
 ```
+
+A [análise da mudança surpresa](./docs/mudanca-surpresa-historico.md) reúne impacto, critérios, estimativa e efeito no backlog. O [ADR-003](./docs/adr/ADR-003-historico-centralizado.md) registra a escolha arquitetural.
 
 **Definição de pronto (Definition of Done - DoD):**
 1. A história de usuário está vinculada a pelo menos um requisito funcional (`RF`) ou não funcional (`RNF`) na matriz de rastreabilidade em `specs/requisitos.md`.
