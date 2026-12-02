@@ -21,16 +21,7 @@ export class ReservaService {
     if (this.#reservas.buscar(reserva.idReserva)) {
       throw new Error('Já existe uma reserva com este identificador');
     }
-    const recurso = this.#recursos.buscar(reserva.codigoRecurso);
-    if (!recurso) throw new Error('Recurso não encontrado');
-    if (!recurso.ativo) throw new Error('Recurso inativo');
-    if (this.#reservas.existeConflito(recurso.codigo, reserva.inicioMs, reserva.fimMs)) {
-      throw new Error('Conflito de horário para este recurso');
-    }
-
-    const estrategia = this.#estrategias.get(recurso.tipo);
-    const solicitacao = paraInstante(dados.dataSolicitacao ?? this.#agora(), 'solicitação');
-    estrategia.validar(reserva, recurso, solicitacao);
+    this.#validarAgendamento(reserva, dados.dataSolicitacao);
     return this.#historico.registrar({
       entidade: 'RESERVA', idEntidade: reserva.idReserva, autor: reserva.solicitante, depois: reserva,
     }, () => this.#reservas.salvar(reserva));
@@ -51,16 +42,7 @@ export class ReservaService {
     if (depois.codigoRecurso === antes.codigoRecurso && depois.inicioMs === antes.inicioMs &&
         depois.fimMs === antes.fimMs && depois.participantes === antes.participantes) return antes;
 
-    const recurso = this.#recursos.buscar(depois.codigoRecurso);
-    if (!recurso) throw new Error('Recurso não encontrado');
-    if (!recurso.ativo) throw new Error('Recurso inativo');
-    if (this.#reservas.existeConflito(recurso.codigo, depois.inicioMs, depois.fimMs, idReserva)) {
-      throw new Error('Conflito de horário para este recurso');
-    }
-
-    const estrategia = this.#estrategias.get(recurso.tipo);
-    const solicitacao = paraInstante(this.#agora(), 'solicitação');
-    estrategia.validar(depois, recurso, solicitacao);
+    this.#validarAgendamento(depois, undefined, idReserva);
     return this.#historico.registrar({
       entidade: 'RESERVA', idEntidade: idReserva, autor, antes, depois,
     }, () => this.#reservas.salvar(depois));
@@ -91,6 +73,18 @@ export class ReservaService {
         (codigoRecurso === undefined || reserva.codigoRecurso === codigoRecurso) &&
         (solicitante === undefined || reserva.solicitante === solicitante))
       .sort((primeira, segunda) => primeira.inicioMs - segunda.inicioMs);
+  }
+
+  #validarAgendamento(reserva, dataSolicitacao, ignorarId) {
+    const recurso = this.#recursos.buscar(reserva.codigoRecurso);
+    if (!recurso) throw new Error('Recurso não encontrado');
+    if (!recurso.ativo) throw new Error('Recurso inativo');
+    if (this.#reservas.existeConflito(recurso.codigo, reserva.inicioMs, reserva.fimMs, ignorarId)) {
+      throw new Error('Conflito de horário para este recurso');
+    }
+
+    const solicitacao = paraInstante(dataSolicitacao ?? this.#agora(), 'solicitação');
+    this.#estrategias.get(recurso.tipo).validar(reserva, recurso, solicitacao);
   }
 
   #obterDoTitular(idReserva, autor) {
