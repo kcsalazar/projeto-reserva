@@ -5,7 +5,8 @@
 Permitir que professores e estudantes autorizados reservem um laboratório,
 auditório ou equipamento da UEPG, evitando a dupla alocação do mesmo recurso.
 
-**História:** US-02  
+**História:** US-02
+
 **Requisitos:** RF-03 e RNF-01
 
 ## Entradas
