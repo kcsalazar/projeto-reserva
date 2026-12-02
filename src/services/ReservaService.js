@@ -83,8 +83,14 @@ export class ReservaService {
       throw new Error('Conflito de horário para este recurso');
     }
 
-    const solicitacao = paraInstante(dataSolicitacao ?? this.#agora(), 'solicitação');
-    this.#estrategias.get(recurso.tipo).validar(reserva, recurso, solicitacao);
+    const dataSolicitacaoMs = paraInstante(dataSolicitacao ?? this.#agora(), 'solicitação');
+    const dadosReserva = {
+      ...reserva,
+      inicioMs: reserva.inicioMs,
+      fimMs: reserva.fimMs,
+      dataSolicitacaoMs,
+    };
+    this.#estrategias.get(recurso.tipo).validar(dadosReserva, recurso);
   }
 
   #obterDoTitular(idReserva, autor) {
