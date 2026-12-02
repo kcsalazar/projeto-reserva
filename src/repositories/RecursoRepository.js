@@ -10,6 +10,10 @@ export class RecursoRepository {
     return this.#recursos.get(codigo);
   }
 
+  excluir(codigo) {
+    this.#recursos.delete(codigo);
+  }
+
   listar() {
     return [...this.#recursos.values()];
   }

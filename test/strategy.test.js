@@ -9,7 +9,7 @@ function cenario(tipo, estrategias) {
   const { recursos, reservas } = criarSistema({ agora, estrategias });
   recursos.cadastrar({
     codigo: 'A', nome: 'Recurso', tipo, capacidade: 10, ativo: true,
-  });
+  }, 'Carla');
   return (alteracoes = {}) => reservas.agendar({
     idReserva: 'R1', codigoRecurso: 'A', solicitante: 'Ana',
     inicio, fim: '2030-12-04T12:00:00Z', participantes: 1, ...alteracoes,

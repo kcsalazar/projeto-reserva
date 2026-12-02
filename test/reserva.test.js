@@ -14,7 +14,7 @@ function ambiente() {
     ['LAB-03', 'LABORATORIO', false],
     ['AUD-01', 'AUDITORIO', true],
   ]) {
-    sistema.recursos.cadastrar({ codigo, nome: codigo, tipo, capacidade: 20, ativo });
+    sistema.recursos.cadastrar({ codigo, nome: codigo, tipo, capacidade: 20, ativo }, 'Carla');
   }
   return sistema;
 }

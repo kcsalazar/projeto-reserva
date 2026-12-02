@@ -8,15 +8,15 @@ const laboratorio = {
 
 test('RF-01: cadastra e lista um recurso com seus dados', () => {
   const { recursos } = criarSistema();
-  const cadastrado = recursos.cadastrar(laboratorio);
+  const cadastrado = recursos.cadastrar(laboratorio, 'Carla');
   assert.deepEqual({ ...cadastrado }, laboratorio);
   assert.deepEqual(recursos.listar(), [cadastrado]);
 });
 
 test('RF-01: rejeita código duplicado sem substituir o cadastro', () => {
   const { recursos } = criarSistema();
-  recursos.cadastrar(laboratorio);
-  assert.throws(() => recursos.cadastrar({ ...laboratorio, nome: 'Outro' }),
+  recursos.cadastrar(laboratorio, 'Carla');
+  assert.throws(() => recursos.cadastrar({ ...laboratorio, nome: 'Outro' }, 'Carla'),
     { message: 'Recurso com este código já existe' });
   assert.equal(recursos.listar()[0].nome, laboratorio.nome);
 });
@@ -27,7 +27,7 @@ test('RF-01: rejeita dados inválidos e mantém o catálogo vazio', () => {
     { codigo: '' }, { nome: '  ' }, { tipo: 'INVALIDO' }, { capacidade: 0 },
     { capacidade: 1.5 }, { ativo: 'sim' },
   ]) {
-    assert.throws(() => recursos.cadastrar({ ...laboratorio, ...alteracao }));
+    assert.throws(() => recursos.cadastrar({ ...laboratorio, ...alteracao }, 'Carla'));
   }
   assert.deepEqual(recursos.listar(), []);
 });

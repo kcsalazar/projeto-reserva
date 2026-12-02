@@ -12,13 +12,25 @@ export class ReservaRepository {
     return this.#reservas.get(idReserva);
   }
 
-  existeConflito(codigoRecurso, inicioMs, fimMs) {
+  existeConflito(codigoRecurso, inicioMs, fimMs, ignorarId) {
     for (const reserva of this.#reservas.values()) {
-      if (reserva.codigoRecurso === codigoRecurso &&
+      if (reserva.idReserva !== ignorarId && reserva.codigoRecurso === codigoRecurso &&
           reserva.status === STATUS_RESERVA.CONFIRMADA &&
           reserva.inicioMs < fimMs && inicioMs < reserva.fimMs) {
         return true;
       }
+    }
+    return false;
+  }
+
+  excluir(idReserva) {
+    this.#reservas.delete(idReserva);
+  }
+
+  temVinculo(codigoRecurso, status) {
+    for (const reserva of this.#reservas.values()) {
+      if (reserva.codigoRecurso === codigoRecurso &&
+          (status === undefined || reserva.status === status)) return true;
     }
     return false;
   }
