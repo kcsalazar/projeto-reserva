@@ -18,7 +18,9 @@ test('a interface e a API compartilham a agenda e registram o histórico das alt
 
   const pagina = await consultar('/');
   assert.equal(pagina.status, 200);
-  assert.match(await pagina.text(), /Histórico de alterações/);
+  const html = await pagina.text();
+  assert.match(html, /Histórico de alterações/);
+  assert.match(html, /id="filtros-agenda"/);
   const script = await consultar('/app.js');
   assert.match(script.headers.get('content-type'), /^text\/javascript/);
   await script.arrayBuffer();
@@ -44,6 +46,11 @@ test('a interface e a API compartilham a agenda e registram o histórico das alt
   const conflito = await enviar('/api/reservas', 'POST', { ...reserva, idReserva: 'R-02' });
   assert.equal(conflito.status, 400);
   assert.match((await conflito.json()).erro, /Conflito de horário/);
+
+  const agendaFiltrada = await consultar('/api/reservas?codigoRecurso=LAB-01&solicitante=Joana');
+  assert.deepEqual((await agendaFiltrada.json()).map((item) => item.idReserva), ['R-01']);
+  const agendaSemResultado = await consultar('/api/reservas?codigoRecurso=LAB-01&solicitante=Ana');
+  assert.deepEqual(await agendaSemResultado.json(), []);
 
   const edicao = await enviar('/api/reservas', 'PATCH', {
     idReserva: 'R-01', autor: 'Joana', fim: '2030-12-04T15:00:00Z',

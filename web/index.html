@@ -38,6 +38,12 @@
         <p id="disponiveis" role="status" hidden></p>
       </details>
       <div class="cartao">
+        <form id="filtros-agenda" class="filtros" aria-label="Filtros da agenda">
+          <label>Código do recurso<input name="codigoRecurso" placeholder="Ex.: LAB-01"></label>
+          <label>Solicitante<input name="solicitante" placeholder="Nome exato"></label>
+          <button type="submit">Filtrar</button>
+          <button type="reset" class="simples">Limpar</button>
+        </form>
         <div class="titulo-cartao"><h2>Reservas cadastradas</h2><span class="contador" id="contagem-reservas"></span></div>
         <div class="rolagem" id="lista-reservas"></div>
       </div>

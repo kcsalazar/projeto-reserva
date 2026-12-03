@@ -9,6 +9,7 @@ const campos = {
 const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 const editor = document.querySelector('#editor');
 const formEditor = document.querySelector('#form-editor');
+const filtrosAgenda = document.querySelector('#filtros-agenda');
 const filtrosHistorico = document.querySelector('#filtros-historico');
 const detalhe = document.querySelector('#detalhe');
 let recursos = [];
@@ -129,7 +130,12 @@ function renderizarReservas(reservas) {
   });
   renderizarTabela(document.querySelector('#lista-reservas'),
     ['ID', 'Recurso', 'Solicitante', 'Início', 'Fim', 'Status', 'Ações'], linhas,
-    'Nenhuma reserva cadastrada.');
+    'Nenhuma reserva encontrada.');
+}
+
+async function atualizarAgenda() {
+  const lista = await api('reservas', { filtro: filtros(filtrosAgenda) });
+  renderizarReservas(lista);
 }
 
 function exibirValor(campo, valor) {
@@ -167,11 +173,9 @@ async function atualizarHistorico() {
 }
 
 async function atualizar() {
-  const [novaLista, reservas] = await Promise.all([api('recursos'), api('reservas')]);
-  recursos = novaLista;
+  recursos = await api('recursos');
   renderizarRecursos();
-  renderizarReservas(reservas);
-  await atualizarHistorico();
+  await Promise.all([atualizarAgenda(), atualizarHistorico()]);
 }
 
 function abrirEditor(titulo, modelo, enviar, botao = 'Salvar') {
@@ -270,15 +274,17 @@ for (const botao of document.querySelectorAll('[data-fechar]')) {
 document.querySelector('[data-acao="novo-recurso"]').addEventListener('click', () => abrirRecurso());
 document.querySelector('[data-acao="nova-reserva"]').addEventListener('click', () => abrirReserva());
 
-function atualizarFiltros() {
-  atualizarHistorico().catch((erro) => mensagem('#mensagem', erro.message, true));
+for (const [formulario, atualizarLista] of [
+  [filtrosAgenda, atualizarAgenda], [filtrosHistorico, atualizarHistorico],
+]) {
+  const atualizarFiltros = () => atualizarLista()
+    .catch((erro) => mensagem('#mensagem', erro.message, true));
+  formulario.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    atualizarFiltros();
+  });
+  formulario.addEventListener('reset', () => setTimeout(atualizarFiltros, 0));
 }
-
-filtrosHistorico.addEventListener('submit', (evento) => {
-  evento.preventDefault();
-  atualizarFiltros();
-});
-filtrosHistorico.addEventListener('reset', () => setTimeout(atualizarFiltros, 0));
 preencherTipos(document.querySelector('#disponibilidade [data-tipos]'), true);
 document.querySelector('#disponibilidade').addEventListener('submit', async (evento) => {
   evento.preventDefault();

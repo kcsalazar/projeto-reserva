@@ -44,7 +44,7 @@ summary { cursor: pointer; padding: 15px 21px; font-weight: 650; }
 .contador { border-radius: 99px; padding: 2px 8px; background: var(--lavanda); color: var(--acento); font-size: .8rem; font-weight: 700; }
 .contador:empty { display: none; }
 .filtros { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; padding: 18px 21px; }
-#filtros-historico { border-bottom: 1px solid var(--linha); }
+#filtros-agenda, #filtros-historico { border-bottom: 1px solid var(--linha); }
 label { display: grid; gap: 6px; min-width: 0; font-size: .85rem; font-weight: 650; }
 .filtros label { flex: 1 1 125px; }
 input, select {
