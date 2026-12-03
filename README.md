@@ -29,6 +29,22 @@ npm start
 No PowerShell, se `npm.ps1` estiver bloqueado, use `npm.cmd ci` e `npm.cmd start`.
 O UniReserva abre um menu de terminal. A sessão começa vazia e mantém dados e histórico em memória até sair.
 
+### Interface web local
+
+Na raiz do projeto, execute `npm ci` e `npm run web`. Depois, abra
+[http://127.0.0.1:3000](http://127.0.0.1:3000). No PowerShell, use
+`npm.cmd ci` e `npm.cmd run web` se a execução de `npm.ps1` estiver bloqueada.
+
+1. Em **Recursos**, clique em **Novo recurso** e cadastre um laboratório ativo.
+2. Em **Agenda**, crie uma reserva para esse laboratório. Use datas e horários do
+   seu computador. O formulário também permite consultar a disponibilidade.
+3. Edite ou exclua a reserva e abra **Histórico**. Filtre por entidade, autor ou
+   operação e clique em **Ver detalhes** para comparar os valores antes e depois.
+
+O servidor local usa as mesmas regras do terminal. Os dados permanecem ao
+recarregar o navegador e são apagados quando o servidor é encerrado. A interface
+web e o menu do terminal mantêm sessões independentes.
+
 ### Demonstração da mudança surpresa
 
 1. Na opção **1**, cadastre o laboratório `LAB-01`, nome `Laboratório 1`, tipo `LABORATORIO`, capacidade `20`, ativo `S`, autor `Eduardo`.

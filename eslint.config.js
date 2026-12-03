@@ -14,4 +14,8 @@ export default [
       'prefer-const': 'error',
     },
   },
+  {
+    files: ['web/**/*.js'],
+    languageOptions: { globals: globals.browser },
+  },
 ];

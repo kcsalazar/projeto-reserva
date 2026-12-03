@@ -6,7 +6,8 @@
   "scripts": {
     "lint": "eslint . --max-warnings=0",
     "test": "node --test --test-reporter=spec --test-timeout=30000 \"test/**/*.test.js\"",
-    "start": "node src/cli.js"
+    "start": "node src/cli.js",
+    "web": "node src/web.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",
