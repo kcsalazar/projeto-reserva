@@ -1,15 +1,19 @@
 # Convenção de versionamento — UniReserva
 
 - **Repositório:** [`https://github.com/kcsalazar/projeto-reserva`](https://github.com/kcsalazar/projeto-reserva)
+- **Acesso:** a administração do repositório é da proprietária. Os integrantes usam suas contas para publicar suas mudanças. A equipe confirma o acesso do professor antes do envio.
 - **Branches:**
   - `main`: Branch principal e estável do projeto. Só recebe código via Pull Request aprovado e com CI verde.
   - `entrega-parcial-01`: Branch oficial da Entrega Parcial 01 contendo todo o planejamento, especificação, ADRs, plano de testes, CI e configuração dos agentes.
+  - `entrega-final`: versão preparada para a revisão final, com o sistema, testes e documentos reunidos.
+  - Branches de tarefa saem da versão atualizada da branch-alvo.
   - `feat/US-XX-descricao-curta`: Branches de desenvolvimento de histórias de usuário do backlog (ex.: `feat/US-01-cadastro-recursos`, `feat/US-04-strategy-validacao`).
   - `fix/descricao-curta` ou `refactor/descricao-curta`: Branches para correção de defeitos ou refatoração de code smells identificados na revisão.
 - **Fusão (Merge):**
   - Todo código é integrado na `main` exclusivamente por **Pull Request (PR)**.
   - É obrigatória a **revisão humana** por pelo menos **1 integrante do grupo diferente do autor do PR**, preenchendo o checklist de `.github/pull_request_template.md`.
   - Nenhum integrante pode aprovar e fazer merge do próprio Pull Request sem revisão de um colega.
+  - Um integrante com permissão integra depois da aprovação do revisor e do CI verde. Ao usar um commit de merge, os commits individuais permanecem no histórico.
 - **Teste e lint antes de integrar:**
   - Antes de abrir ou aprovar qualquer PR, o autor deve executar localmente `npm run lint` e `npm test`.
   - O merge só é permitido quando o workflow `.github/workflows/ci.yml` do GitHub Actions estiver com status **aprovado (verde)** no Pull Request.
@@ -20,6 +24,21 @@
     - `refactor(reserva): extrai verificacao de sobreposicao de horario`
     - `docs(adr): documenta escolha do padrao strategy no ADR-002`
     - `ci(node): configura pipeline de lint e testes no github actions`
+
+## Responsabilidade pelo código integrado
+
+O agente propõe. O grupo revisa, decide e responde pelo código integrado. A aprovação e o merge dependem de revisão humana.
+
+## Contribuições e revisão
+
+- **Karoline Carvalho Salazar:** planejamento e documentação inicial, incluindo o índice e o README. [Commit do README](https://github.com/kcsalazar/projeto-reserva/commit/4a0e6b4).
+- **Felipe Vieira da Rosa:** ligação do ADR-001 com RNF-01 e RNF-04 e documentação das desvantagens do estilo. [PR #3](https://github.com/kcsalazar/projeto-reserva/pull/3).
+- **Eduardo Marcelo Plovas:** mini-spec e tabela de aceitação das histórias prioritárias. [PR #7](https://github.com/kcsalazar/projeto-reserva/pull/7).
+- **Fernando Miguel Lewitzki Stoppa e Nickolas Rodrigues Cabral:** contribuições individuais ainda precisam ser vinculadas a commits ou PRs assinados por suas contas. A descrição dos papéis no README registra responsabilidades, e a evidência de cada entrega fica no Git.
+
+Cada integrante revisa e comita sua própria parte. O PR da versão final deve registrar o parecer de um colega e o resultado do CI. A tabela de uso de IA identifica as alterações geradas com auxílio de agente.
+
+A revisão da versão integrada segue no [PR #6](https://github.com/kcsalazar/projeto-reserva/pull/6), com destino à `main`. O [PR #5](https://github.com/kcsalazar/projeto-reserva/pull/5) documenta a mudança surpresa que faz parte da versão integrada.
 
 ## Resolução de problemas
 

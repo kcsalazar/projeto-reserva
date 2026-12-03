@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, entrega-parcial-01, feat/historico-alteracoes]
+    branches: [main, entrega-parcial-01, entrega-final, feat/historico-alteracoes, feat/unireserva-web]
   pull_request:
 
 permissions:

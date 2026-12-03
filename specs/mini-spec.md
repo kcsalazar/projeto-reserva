@@ -1,5 +1,7 @@
 # Mini-spec — Fazer reserva de recurso
 
+**Ticket original:** Fazer reserva.
+
 ## Objetivo
 
 Permitir que professores e estudantes autorizados reservem um laboratório,
@@ -13,6 +15,10 @@ auditório ou equipamento da UEPG, evitando a dupla alocação do mesmo recurso.
 
 Identificador da reserva, código do recurso, solicitante, data e hora de início,
 data e hora de fim e número de participantes.
+
+## Cenário principal
+
+A pessoa informa o recurso, o horário e os participantes. O sistema valida o cadastro, a janela e a política da categoria, verifica sobreposição e confirma a reserva.
 
 ## Critérios de aceitação
 

@@ -3,7 +3,7 @@
 **Sistema:** **UniReserva**
 **Resumo:** Sistema universitário em Node.js 22 (ESM) para cadastro de recursos e agendamento de reservas com detecção de conflitos e políticas por categoria via Strategy.
 
-> O agente propõe. O grupo revisa, decide e responde pelo código integrado.
+> O agente propõe. O grupo revisa, decide e responde pelo código integrado. A aprovação e o merge dependem de revisão humana.
 
 ---
 
@@ -21,7 +21,7 @@ Respeite estritamente a separação em 4 camadas dentro de `src/` (`ADR-001` e `
 - `src/repositories/`: Persistência em memória (`RecursoRepository.js`, `ReservaRepository.js`) usando `Map`.
 - `src/services/`: Serviços de aplicação (`RecursoService.js`, `ReservaService.js`) que orquestram repositórios e estratégias.
 - **Histórico (ADR-003):** Encaminhe as mutações aos serviços e registre seus eventos pelo `HistoricoService`. Preserve a autoria, os estados e a consulta após exclusão.
-- `src/index.js`: Exporta as classes públicas do sistema para consumo pelos testes e clientes.
+- `src/index.js`: compõe os serviços e seus repositórios. O menu (`src/cli.js`) e a interface web (`src/web.js` e `web/`) encaminham as operações aos mesmos serviços. Só os repositórios acessam o armazenamento diretamente.
 
 ## 3. Comandos do Projeto
 
@@ -41,3 +41,4 @@ Respeite estritamente a separação em 4 camadas dentro de `src/` (`ADR-001` e `
 - **PROIBIDO** alterar, apagar ou enfraquecer os testes escritos pela equipe em `test/` para forçar um build verde.
 - **PROIBIDO** instalar dependências externas de runtime ou frameworks de teste (como Jest, Mocha, Express ou bancos externos) sem autorização explícita em um novo ADR.
 - **PROIBIDO** implementar funcionalidades fora do escopo da história solicitada na sessão atual.
+- **PROIBIDO** acessar ou versionar credenciais e segredos, ou integrar alterações à `main`.

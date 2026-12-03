@@ -27,3 +27,8 @@
 | Data | Solicitante | Tarefa | Ferramenta usada | Resultado e revisão | Créditos do Copilot |
 | --- | --- | --- | --- | --- | --- |
 | 02/12/2026 | Eduardo Marcelo Plovas | RF-01 a RF-08 e histórico de alterações | Codex (ChatGPT) | Escreveu e executou testes de regressão, implementou serviços e menu, documentou impacto e refatorou a validação de agendamento. Alterações propostas para revisão humana no PR. | 0 nesta execução. O Copilot não foi acionado neste ambiente. |
+
+| 02/12/2026 | Eduardo Marcelo Plovas | Interface web local | Codex (ChatGPT) | Implementação de telas para agenda, recursos e histórico. Eduardo publicou a branch e abriu a interface no próprio computador. | 0 de Copilot nesta sessão. |
+| 02/12/2026 | Eduardo Marcelo Plovas | Consolidação da entrega final e RF-06 na interface web | Codex (ChatGPT) | Consolidação de documentação e do histórico do Git, implementação dos filtros da agenda e validação local da suíte, navegador e terminal. Material para revisão humana do PR. | 0 de Copilot nesta sessão. |
+
+Os saldos de abertura correspondem ao planejamento. Consumo de sessões realizadas fora deste ambiente deve ser conferido nos painéis individuais. Os resultados automatizados estão no [plano de teste](plano-de-teste.md#8-resultados-da-validação-local).

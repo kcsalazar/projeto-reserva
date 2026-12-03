@@ -3,6 +3,7 @@ US-__ / RF-__
 
 ## Uso do agente
 - Quem conduziu o agente:
+- Ferramenta e decisão humana sobre a proposta:
 - [ ] Registrado em `docs/registro-ia.md`
 
 ## Revisão humana (de quem não conduziu o agente)
@@ -12,3 +13,5 @@ US-__ / RF-__
 - [ ] O código segue os ADRs
 - [ ] A rastreabilidade em `specs/requisitos.md` foi atualizada
 - [ ] CI verde
+- [ ] Um integrante diferente de quem conduziu o agente aprovou as mudanças
+- [ ] O grupo assume a responsabilidade pelo código integrado

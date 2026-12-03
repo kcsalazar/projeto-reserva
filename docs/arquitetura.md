@@ -4,9 +4,12 @@
 
 ```mermaid
 flowchart TD
-    subgraph Entrada["Camada de Entrada / Testes (test/)"]
-        Tests["Suíte de Testes Automatizados (node --test)"]
-        Index["Ponto de Entrada / Fachada (src/index.js)"]
+    subgraph Entrada["Entradas e composição"]
+        Tests["Testes automatizados"]
+        CLI["Menu de terminal"]
+        Browser["Interface no navegador"]
+        Web["Servidor HTTP local"]
+        Index["Fachada (src/index.js)"]
     end
 
     subgraph Services["Camada de Aplicação / Serviços (src/services/)"]
@@ -33,6 +36,9 @@ flowchart TD
         ResRepo["ReservaRepository\n(Map em memória + busca por período)"]
     end
 
+    Browser --> Web
+    Web --> Index
+    CLI --> Index
     Tests --> Index
     Index --> RecService
     Index --> ResService
@@ -64,6 +70,6 @@ flowchart TD
 
 ## O que este diagrama não mostra
 
-- **Detalhes de interface gráfica (UI/Frontend) ou rotas HTTP:** O foco arquitetural do projeto está na qualidade da camada de domínio, serviços, aplicação do padrão *Strategy* e verificação automatizada via testes.
+- **Sequência e formatos dos dados:** o diagrama mostra dependências. As rotas JSON estão em [src/web.js](../src/web.js), e os critérios e os fluxos estão na [spec](../specs/requisitos.md) e no [README](../README.md).
 - **Fluxo de Integração Contínua (CI):** A execução automática do ESLint e do `node --test` a cada Push/Pull Request está documentada no workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) e em [`docs/plano-de-teste.md`](./plano-de-teste.md).
 - **Persistência em Banco de Dados Relacional:** Conforme justificado no `ADR-001`, a persistência utiliza coleções em memória para garantir determinismo, rapidez (< 50 ms para 1.000 registros conforme `RNF-01`) e independência de serviços externos durante o CI.

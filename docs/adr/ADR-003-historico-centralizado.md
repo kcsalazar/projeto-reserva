@@ -12,7 +12,7 @@ Uma alternativa seria espalhar a gravação pelos métodos de cadastro, edição
 
 ## Status
 
-Adotado na branch da mudança surpresa. Revisão humana do PR pendente.
+Implementado na branch da mudança surpresa e incluído na versão final proposta. A aprovação humana é registrada no pull request.
 
 ## Consequências
 

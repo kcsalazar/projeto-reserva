@@ -24,23 +24,23 @@
 | Id | Tipo | Requisito mensurável | Como verificar |
 |---|---|---|---|
 | RNF-01 | Desempenho | A verificação de conflito de horário e criação de uma nova reserva sobre um repositório em memória contendo 1.000 reservas cadastradas deve ser concluída em tempo inferior a `50 ms` por operação. | Teste automatizado em `test/` que popula 1.000 reservas e mede o tempo de execução de uma nova reserva com `performance.now()`, asserindo `< 50` ms. |
-| RNF-02 | Manutenibilidade e Padronização | `100%` dos arquivos de código-fonte (`src/`) e testes (`test/`) devem apresentar `0` erros e `0` avisos na verificação estática do ESLint. | Execução automatizada do comando `npm run lint` localmente e na etapa de lint do GitHub Actions (`.github/workflows/ci.yml`). |
+| RNF-02 | Manutenibilidade e Padronização | `100%` dos arquivos JavaScript do núcleo (`src/`), interface (`web/`) e testes (`test/`) devem apresentar `0` erros e `0` avisos na verificação estática do ESLint. | Execução automatizada do comando `npm run lint` localmente e na etapa de lint do GitHub Actions (`.github/workflows/ci.yml`). |
 | RNF-03 | Confiabilidade e Cobertura Funcional | `100%` dos requisitos funcionais (`RF-01` a `RF-08`) devem possuir ao menos 1 teste automatizado de caminho feliz e 1 teste de caso de erro/exceção executados na pipeline de CI. | Execução do comando `npm test` (`node --test`) no GitHub Actions validando a passagem de todos os casos listados na matriz de rastreabilidade. |
 | RNF-04 | Extensibilidade (Arquitetura / Padrão Strategy) | A inclusão de uma nova política de validação para um novo tipo de recurso deve exigir `0` linhas modificadas no método de agendamento da classe `ReservaService`, bastando registrar uma nova classe Strategy. | Teste unitário em `test/strategy.test.js` injetando uma estratégia customizada de teste no `ReservaService` sem alterar o código do serviço. |
 
 ## Rastreabilidade
 
-| Requisito | História | Testes | Pull request |
-|---|---|---|---|
-| RF-01 | US-01 | `test/recurso.test.js` | Planejado (Sprint 1) |
-| RF-02 | US-03 | `test/reserva.test.js` | Planejado (Sprint 2) |
-| RF-03 | US-02 | `test/reserva.test.js` | Planejado (Sprint 1) |
-| RF-04 | US-04 | `test/strategy.test.js` | Planejado (Sprint 2) |
-| RF-05 | US-05 | `test/reserva.test.js` | Planejado (Sprint 3) |
-| RF-06 | US-06 | `test/reserva.test.js` | Planejado (Sprint 3) |
-| RF-07 | US-07 | `test/historico.test.js` | Mudança surpresa |
-| RF-08 | US-08 | `test/historico.test.js` | Mudança surpresa |
-| RNF-01 | US-02 | `test/reserva.test.js` | Sprint 2 e regressão da mudança |
-| RNF-02 | T-01 | `npm run lint` (CI) | Planejado (Sprint 1) |
-| RNF-03 | T-01, US-01 a US-08 | `npm test` (CI) | Planejado (Sprints 1 a 3) |
-| RNF-04 | US-04 | `test/strategy.test.js` | Planejado (Sprint 2) |
+| Requisito | História | Verificação | Evidência de implementação |
+| --- | --- | --- | --- |
+| RF-01 | US-01 | [Cadastro, duplicidade e entradas inválidas](../test/recurso.test.js) | [Implementação do núcleo](https://github.com/kcsalazar/projeto-reserva/commit/8dc670c) |
+| RF-02 | US-03 | [Disponibilidade, tipo, inativos e datas inválidas](../test/reserva.test.js) | Núcleo |
+| RF-03 | US-02, US-10 | [Confirmação, sobreposição e horários consecutivos](../test/reserva.test.js) | Núcleo |
+| RF-04 | US-04, US-10 | [Limites das três estratégias](../test/strategy.test.js) | Núcleo |
+| RF-05 | US-05 | [Cancelamento, liberação e titularidade](../test/reserva.test.js) | Núcleo |
+| RF-06 | US-06 | [Agenda, ordenação e filtros](../test/reserva.test.js) | Núcleo |
+| RF-07 | US-07, US-09, US-10 | [Criação, edição, exclusão, autoria e mutações recusadas](../test/historico.test.js) | [Mudança surpresa](https://github.com/kcsalazar/projeto-reserva/commit/ff4da2a) |
+| RF-08 | US-08 | [Filtros, ordenação estável e consulta inválida](../test/historico.test.js) | Mudança surpresa |
+| RNF-01 | US-02 | [Criação com 1.000 reservas, incluindo auditoria](../test/reserva.test.js) | Núcleo e mudança surpresa |
+| RNF-02 | T-01 | [Lint no CI](../.github/workflows/ci.yml) | Integração contínua |
+| RNF-03 | T-01, US-01 a US-10 | [Suíte automatizada](../test/) e [CI](../.github/workflows/ci.yml) | Núcleo e mudança surpresa |
+| RNF-04 | US-04 | [Política injetada na composição](../test/strategy.test.js) | Núcleo |
