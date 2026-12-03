@@ -24,11 +24,11 @@
 
 ## Fechamento e mudança surpresa · 02/12/2026
 
-| Data | Solicitante | Tarefa | Ferramenta usada | Resultado e revisão | Créditos do Copilot |
+| Data | Solicitante | Ferramenta | Pedido | Resultado técnico e evidência | Créditos do Copilot |
 | --- | --- | --- | --- | --- | --- |
-| 02/12/2026 | Eduardo Marcelo Plovas | RF-01 a RF-08 e histórico de alterações | Codex (ChatGPT) | Escreveu e executou testes de regressão, implementou serviços e menu, documentou impacto e refatorou a validação de agendamento. Alterações propostas para revisão humana no PR. | 0 nesta execução. O Copilot não foi acionado neste ambiente. |
+| 02/12/2026 | Eduardo Marcelo Plovas | Codex (ChatGPT) | Implementar o núcleo de reservas e registrar criação, edição e exclusão (RF-01 a RF-08). | Serviços, menu, histórico e testes incluídos na proposta. A [suíte do histórico](../test/historico.test.js) verifica autoria, horário, estados e operações recusadas. | 0 nesta sessão |
+| 02/12/2026 | Eduardo Marcelo Plovas | Codex (ChatGPT) | Consolidar a validação comum de criação e edição sem quebrar o RNF-04. | **Ajustado.** A primeira versão passava a data de solicitação como terceiro argumento da Strategy, divergindo do contrato do ADR-002. O [commit de correção](https://github.com/kcsalazar/projeto-reserva/commit/440704e) colocou a data nos dados da reserva e restaurou `validar(dadosReserva, recurso)`. Os [testes](../test/strategy.test.js) verificam a antecedência do auditório e a extensão com outra Strategy. | 0 nesta sessão |
+| 02/12/2026 | Eduardo Marcelo Plovas | Codex (ChatGPT) | Criar interface web local e complementar a agenda com filtros de recurso e solicitante (RF-06). | A interface usa os mesmos serviços do menu e os filtros foram verificados pelo [teste web](../test/web.test.js) e no navegador. Eduardo publicou e abriu a versão no próprio computador. | 0 nesta sessão |
+| 02/12/2026 | Eduardo Marcelo Plovas | Codex (ChatGPT) | Consolidar a entrega final e conferir as evidências da rubrica. | Documentação consolidada e validação local registrada no [plano de teste](plano-de-teste.md#8-resultados-da-validação-local). A aprovação humana será registrada no [PR #6](https://github.com/kcsalazar/projeto-reserva/pull/6). | 0 nesta sessão |
 
-| 02/12/2026 | Eduardo Marcelo Plovas | Interface web local | Codex (ChatGPT) | Implementação de telas para agenda, recursos e histórico. Eduardo publicou a branch e abriu a interface no próprio computador. | 0 de Copilot nesta sessão. |
-| 02/12/2026 | Eduardo Marcelo Plovas | Consolidação da entrega final e RF-06 na interface web | Codex (ChatGPT) | Consolidação de documentação e do histórico do Git, implementação dos filtros da agenda e validação local da suíte, navegador e terminal. Material para revisão humana do PR. | 0 de Copilot nesta sessão. |
-
-Os saldos de abertura correspondem ao planejamento. Consumo de sessões realizadas fora deste ambiente deve ser conferido nos painéis individuais. Os resultados automatizados estão no [plano de teste](plano-de-teste.md#8-resultados-da-validação-local).
+Os saldos de abertura correspondem ao planejamento. As sessões acima usaram o Codex no ChatGPT. O consumo de sessões realizadas fora deste ambiente deve ser conferido nos painéis individuais.

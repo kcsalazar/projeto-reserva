@@ -21,7 +21,14 @@ A [matriz de rastreabilidade](../specs/requisitos.md#rastreabilidade) indica o t
 
 O primeiro cenário escolhido para US-02 é confirmar uma reserva válida para um recurso ativo e livre. O fluxo de trabalho passa pela escrita do cenário, observação da falha esperada, implementação mínima, execução da suíte e refatoração com os testes passando.
 
-O histórico conserva os [testes de cadastro e reserva](https://github.com/kcsalazar/projeto-reserva/commit/8819260) anteriores à [implementação do núcleo](https://github.com/kcsalazar/projeto-reserva/commit/8dc670c) e os [testes da mudança surpresa](https://github.com/kcsalazar/projeto-reserva/commit/fd62946) anteriores ao [registro de histórico](https://github.com/kcsalazar/projeto-reserva/commit/ff4da2a). O [registro de IA](registro-ia.md) identifica como os agentes foram usados.
+O grupo pode reproduzir as fases rodando `node --test` no conteúdo de cada commit. Na reexecução das versões registradas no Git, o resultado foi:
+
+| Fluxo | Teste antes da implementação | Depois da implementação |
+| --- | --- | --- |
+| Cadastro e reserva | [8819260](https://github.com/kcsalazar/projeto-reserva/commit/8819260): as suítes novas falham porque a fachada ainda não exporta `criarSistema` e `criarEstrategiasPadrao`. | [8dc670c](https://github.com/kcsalazar/projeto-reserva/commit/8dc670c): 17 testes passaram. |
+| Mudança surpresa | [fd62946](https://github.com/kcsalazar/projeto-reserva/commit/fd62946): os cinco testes novos falham porque edição, exclusão e consulta auditada ainda não estão completas. | [ff4da2a](https://github.com/kcsalazar/projeto-reserva/commit/ff4da2a): 22 testes passaram. |
+
+O [registro de IA](registro-ia.md) identifica como os agentes foram usados.
 
 ## 4. Como registrar
 
