@@ -33,12 +33,16 @@ O agente propõe. O grupo revisa, decide e responde pelo código integrado. A ap
 
 - **Karoline Carvalho Salazar:** planejamento e documentação inicial, incluindo o índice e o README. [Commit do README](https://github.com/kcsalazar/projeto-reserva/commit/4a0e6b4).
 - **Felipe Vieira da Rosa:** ligação do ADR-001 com RNF-01 e RNF-04 e documentação das desvantagens do estilo. [PR #3](https://github.com/kcsalazar/projeto-reserva/pull/3).
-- **Eduardo Marcelo Plovas:** mini-spec e tabela de aceitação das histórias prioritárias. [PR #7](https://github.com/kcsalazar/projeto-reserva/pull/7).
+- **[Eduardo Marcelo Plovas (`@EduardoMarceloPlovas`)](https://github.com/EduardoMarceloPlovas)**
+  - **Planejamento e testes.** Adicionou a mini-spec de criação de reservas, atualizou o índice da Entrega Parcial 01 e documentou os critérios de aceitação de US-01, US-02 e US-04, incluindo o cenário de desempenho do RNF-01. [PR da mini-spec](https://github.com/kcsalazar/projeto-reserva/pull/1) · [PR dos critérios](https://github.com/kcsalazar/projeto-reserva/pull/2) · [Integração na `main`](https://github.com/kcsalazar/projeto-reserva/pull/7).
+  - **Back-end e histórico de alterações.** Conduziu, com apoio do Codex, o desenvolvimento do núcleo de recursos e reservas, incluindo disponibilidade, conflitos de horário, cancelamento, consultas, políticas Strategy e testes. Publicou a feature de histórico, que registra autor, data e alterações na criação, edição e exclusão de recursos e reservas. [PR do histórico](https://github.com/kcsalazar/projeto-reserva/pull/5) · [Testes do histórico](../test/historico.test.js) · [Análise de impacto e estimativa](mudanca-surpresa-historico.md).
+  - **Front-end e demonstração.** Conduziu, com apoio do Codex, a criação da interface web, os filtros da agenda e a modernização do painel inicial. Publicou a interface e confirmou sua execução no Windows. [PR da interface web](https://github.com/kcsalazar/projeto-reserva/pull/6) · [PR do painel inicial](https://github.com/kcsalazar/projeto-reserva/pull/9).
+  - **Integração e entrega final.** Abriu os PRs de integração com sua conta e conduziu a consolidação das correções da rubrica, da documentação, das evidências de teste e do uso de agentes. Os commits gerados pelo Codex e a participação de Eduardo estão identificados no [registro de IA](registro-ia.md). [PR da consolidação](https://github.com/kcsalazar/projeto-reserva/pull/8) · [Merge da entrega final](https://github.com/kcsalazar/projeto-reserva/commit/bbac9de).
 - **Fernando Miguel Lewitzki Stoppa e Nickolas Rodrigues Cabral:** contribuições individuais ainda precisam ser vinculadas a commits ou PRs assinados por suas contas. A descrição dos papéis no README registra responsabilidades, e a evidência de cada entrega fica no Git.
 
 Cada integrante revisa e comita sua própria parte. O PR da versão final deve registrar o parecer de um colega e o resultado do CI. A tabela de uso de IA identifica as alterações geradas com auxílio de agente.
 
-A revisão da versão integrada segue no [PR #6](https://github.com/kcsalazar/projeto-reserva/pull/6), com destino à `main`. O [PR #5](https://github.com/kcsalazar/projeto-reserva/pull/5) documenta a mudança surpresa que faz parte da versão integrada.
+A versão final foi integrada à `main` pelo [PR #9](https://github.com/kcsalazar/projeto-reserva/pull/9). O [GitHub Actions](https://github.com/kcsalazar/projeto-reserva/actions/runs/47012050127) registra a execução do lint e dos testes no commit de integração.
 
 ## Resolução de problemas
 
