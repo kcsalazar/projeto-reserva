@@ -19,8 +19,13 @@ test('a interface e a API compartilham a agenda e registram o histórico das alt
   const pagina = await consultar('/');
   assert.equal(pagina.status, 200);
   const html = await pagina.text();
+  assert.match(html, /data-tela="inicio" aria-labelledby="titulo-inicio"/);
   assert.match(html, /Histórico de alterações/);
   assert.match(html, /id="filtros-agenda"/);
+  const foto = await consultar('/campus.webp');
+  assert.equal(foto.status, 200);
+  assert.equal(foto.headers.get('content-type'), 'image/webp');
+  assert.ok((await foto.arrayBuffer()).byteLength > 0);
   const script = await consultar('/app.js');
   assert.match(script.headers.get('content-type'), /^text\/javascript/);
   await script.arrayBuffer();
