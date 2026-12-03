@@ -11,7 +11,7 @@ Precisamos de uma estrutura arquitetural que separe claramente as entidades de d
 
 **Pressupostos e restrições:**
 
-- O sistema é um núcleo de regras de negócio exercitado por testes automatizados; não há interface gráfica nem rotas HTTP no escopo (ver `docs/arquitetura.md`).
+- O núcleo contém as regras de negócio exercitadas por testes. O menu de terminal e o servidor HTTP local são entradas para os mesmos serviços, conforme o [diagrama](../arquitetura.md).
 - O grupo tem 5 integrantes trabalhando em paralelo em histórias distintas, em duas sprints de 2 semanas.
 - O agente (GitHub Copilot) só pode gerar código dentro de regras de arquitetura explícitas, escritas pelo grupo em `.github/copilot-instructions.md`.
 
@@ -43,7 +43,7 @@ Esta decisão estabelece também como regra obrigatória em `.github/copilot-ins
 
 - **Nome:** *Strategy* (GoF), detalhado no [`ADR-002`](./ADR-002-padrao-strategy-validacao-reservas.md).
 - **Problema:** cada categoria de recurso (Laboratório, Auditório, Equipamento) tem regras de validação diferentes (`RF-04`); colocá-las em `if/else` ou `switch` dentro de `ReservaService` concentraria responsabilidades e obrigaria a alterar o serviço a cada novo tipo.
-- **Consequência:** cada regra vira uma classe em `src/strategies/` com o mesmo contrato, o que atende o `RNF-04`; em troca, o projeto passa a ter mais classes pequenas e um mapa tipo → estratégia que precisa ser mantido em `ReservaService`.
+- **Consequência:** cada regra vira uma classe em `src/strategies/` com o mesmo contrato, o que atende o `RNF-04`; em troca, o projeto passa a ter mais classes pequenas e um registro de estratégias fornecido ao `ReservaService` na composição do sistema.
 
 ## Consequências
 
@@ -62,15 +62,15 @@ Sommerville (2019, p. 157) aponta duas desvantagens do estilo em camadas que afe
 
 1. **Custo de desempenho:** cada requisição passa por várias camadas, e cada uma interpreta a chamada antes de repassá-la. Isso ameaça o `RNF-01` (< 50 ms com 1.000 reservas).
    - **Mitigação:**
-     - Limitamos o sistema a 4 camadas, sem camadas intermediárias de mapeamento (DTOs, controladores, adaptadores), e todas as chamadas entre elas são síncronas e diretas, dentro do mesmo processo.
-     - O `ReservaRepository` guarda as reservas em `Map` indexado pelo código do recurso, para que a verificação de conflito percorra apenas as reservas daquele recurso, e não as 1.000 do repositório.
+     - O caminho interno usa chamadas síncronas e diretas no mesmo processo. O menu e o HTTP ficam na entrada, fora do caminho interno medido pelo RNF-01.
+     - O `ReservaRepository` usa um `Map` por identificador. A verificação percorre as reservas em memória e retorna no primeiro conflito. A medição de RNF-01 verifica se a busca linear permanece aceitável para a escala de 1.000 registros.
      - O `RNF-01` tem teste automatizado em `test/reserva.test.js` que mede a operação com `performance.now()` e roda no CI a cada pull request: se uma camada nova ou uma mudança deixar a operação acima de 50 ms, o build fica vermelho e o PR não é integrado.
 2. **Separação difícil entre camadas:** na prática, é fácil uma regra "vazar" para a camada errada, por exemplo `ReservaService` manipulando o `Map` diretamente ou uma regra de categoria escrita no serviço em vez de em uma *Strategy*. Isso quebra o `RNF-04` e anula o benefício do estilo. O risco é maior com código gerado pelo agente, que tende a resolver da forma mais curta.
    - **Mitigação:**
      - A regra de dependência entre camadas (seção *Decisão*) está escrita em `.github/copilot-instructions.md`, que proíbe `switch`/`if-else` por `recurso.tipo` em `ReservaService`.
      - O agente revisor (`.github/agents/revisor.agent.md`) verifica desvios do ADR em cada PR.
      - O checklist de revisão humana (`.github/pull_request_template.md`) exige confirmar que "o código segue os ADRs" antes do merge.
-     - O teste de `RNF-04` em `test/strategy.test.js` injeta uma estratégia nova sem alterar `ReservaService`: se a regra vazar para o serviço, o teste falha.
+     - O teste de `RNF-04` em `test/strategy.test.js` injeta uma estratégia nova e comprova que o serviço aceita e usa essa política. A revisão do diff verifica se a separação de responsabilidades permanece intacta.
 
 ## Alternativas descartadas
 

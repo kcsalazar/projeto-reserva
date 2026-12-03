@@ -1,30 +1,37 @@
 # Relatório de code smells e refatoração — UniReserva
 
-> **Status na Entrega Parcial 01:** Estrutura e critérios de auditoria definidos na fase de planejamento. Conforme o roteiro da disciplina, os *code smells* identificados no código gerado pelo agente GitHub Copilot durante as Sprints 1 a 3 e a refatoração obrigatória serão consolidados neste documento à medida que as histórias `US-01` a `US-06` forem implementadas.
+## Código duplicado na validação de reservas
 
-## Critérios de Auditoria Definidos pelo Grupo
+| Item | Evidência |
+| --- | --- |
+| Origem | Implementação assistida pelo Codex. [Versão anterior à refatoração](https://github.com/kcsalazar/projeto-reserva/blob/ff4da2a/src/services/ReservaService.js). |
+| Onde | Métodos `agendar` e `editar` em `src/services/ReservaService.js`. |
+| Problema | Ambos buscavam o recurso, verificavam estado e conflito, escolhiam a Strategy e chamavam a validação. Uma correção em um caminho poderia faltar no outro. |
+| Refatoração | [Commit a6daab1](https://github.com/kcsalazar/projeto-reserva/commit/a6daab1) extraiu `#validarAgendamento`. A edição fornece o ID da própria reserva para que a consulta de conflito ignore esse registro. |
+| Compatibilidade | [Commit 440704e](https://github.com/kcsalazar/projeto-reserva/commit/440704e) consolidou o contrato `validar(dadosReserva, recurso)`, preservando a extensão de políticas prevista no RNF-04. |
+| Verificação | Em Node.js 22, 22 testes passaram no commit anterior e 22 passaram logo após a refatoração. Na entrega final, 23 testes passaram, incluindo a integração web. |
 
-Durante a revisão humana dos Pull Requests e com auxílio do agente `Revisor`, o grupo auditará o código proposto pelo agente `Implementador` buscando especificamente os seguintes *code smells* (catálogo de Martin Fowler):
+## Antes e depois
 
-| # | Code Smell Monitorado | Onde costuma ocorrer no UniReserva | Ação de Refatoração Prevista |
-|---|---|---|---|
-| 1 | **Long Method (Método Longo)** | Método `criarReserva()` em `ReservaService` acumulando validação de datas, busca de recurso, checagem de conflito e instanciação. | *Extract Method* (Extrair métodos privados semânticos como `_validarIntervaloDatas` e `_verificarConflitoHorario`). |
-| 2 | **Switch Statements / Condicionais Complexas** | Uso de `if/else` ou `switch (recurso.tipo)` para validar limites de Laboratório, Auditório e Equipamento fora das classes Strategy. | *Replace Conditional with Polymorphism* (Mover a regra para a classe correspondente em `src/strategies/` conforme `ADR-002`). |
-| 3 | **Magic Numbers (Números Mágicos)** | Valores literais soltos no código como `4`, `8`, `24` ou `3600000` nos cálculos de horas de duração e antecedência. | *Replace Magic Number with Symbolic Constant* (Extrair constantes nomeadas como `MAX_HORAS_LABORATORIO = 4`, `MIN_ANTECEDENCIA_AUDITORIO_HORAS = 24`, `MS_POR_HORA`). |
-| 4 | **Duplicate Code (Código Duplicado)** | Cálculo repetido de diferença de horas entre `inicio` e `fim` nas diferentes classes *Strategy*. | *Extract Function / Helper* (Centralizar função utilitária pura `calcularDuracaoEmHoras(inicio, fim)`). |
+Antes, a criação continha este trecho, repetido na edição com o ID da reserva:
 
----
+```js
+const recurso = this.#recursos.buscar(reserva.codigoRecurso);
+if (!recurso) throw new Error('Recurso não encontrado');
+if (!recurso.ativo) throw new Error('Recurso inativo');
+if (this.#reservas.existeConflito(recurso.codigo, reserva.inicioMs, reserva.fimMs)) {
+  throw new Error('Conflito de horário para este recurso');
+}
+```
 
-## Smells identificados no código gerado pela IA (Registro das Sprints)
+Depois, os dois casos passaram a delegar as regras comuns ao mesmo método privado:
 
-| Id | Arquivo e trecho | Code smell identificado | Impacto na qualidade | Status |
-|---|---|---|---|---|
-| SM-01 | `src/services/ReservaService.js` / `src/strategies/` *(a auditar nas Sprints 1 e 2)* | Monitoramento de *Long Method*, *Magic Numbers* e *Duplicate Code* nas entregas do agente `Implementador` | Dificulta leitura e manutenção das regras de agendamento | Planejado para auditoria na Sprint 2/3 (`T-02`) |
+```js
+// agendar
+this.#validarAgendamento(reserva, dados.dataSolicitacao);
 
-## Refatoração realizada (Estrutura preparada para a Sprint 2/3 — Tarefa `T-02`)
+// editar
+this.#validarAgendamento(depois, undefined, idReserva);
+```
 
-- **Alvo planejado:** Código gerado pelo agente para validação de reservas e cálculo de intervalos de tempo.
-- **Antes:** Será registrado o snippet original gerado pelo agente `Implementador` antes da intervenção de refatoração da equipe.
-- **Depois:** Será registrado o snippet refatorado aplicando extração de método/constantes e isolamento via padrão *Strategy*.
-- **Por que melhorou:** Redução da complexidade ciclomática, eliminação de números mágicos e aderência estrita ao `ADR-002`.
-- **Como sabemos que o comportamento não mudou:** Execução integral da suíte `npm test` (`node --test`) e `npm run lint` antes e depois da refatoração, mantendo 100% dos testes verdes no pipeline de CI.
+Os casos de [sobreposição e horários consecutivos](../test/reserva.test.js), [edição sobreposta e auditoria](../test/historico.test.js) e [políticas de categoria e extensibilidade](../test/strategy.test.js) verificam que as regras continuam valendo nos dois caminhos.

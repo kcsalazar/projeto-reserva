@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, entrega-parcial-01]
+    branches: [main, entrega-parcial-01, entrega-final, feat/historico-alteracoes, feat/unireserva-web]
   pull_request:
 
 permissions:
@@ -17,6 +17,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
       - run: npm run lint
       - run: npm test

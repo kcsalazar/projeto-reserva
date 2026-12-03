@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>UniReserva</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="barra">
+      <a class="marca" href="/" aria-label="UniReserva, início"><span aria-hidden="true">U</span>UniReserva</a>
+      <nav aria-label="Áreas do sistema">
+        <button type="button" data-pagina="agenda" aria-pressed="true">Agenda</button>
+        <button type="button" data-pagina="recursos" aria-pressed="false">Recursos</button>
+        <button type="button" data-pagina="historico" aria-pressed="false">Histórico</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <p class="mensagem" id="mensagem" role="status" hidden></p>
+    <section id="agenda" aria-labelledby="titulo-agenda">
+      <div class="abertura">
+        <div><h1 id="titulo-agenda">Agenda de reservas</h1><p>Consulte e agende laboratórios, auditórios e equipamentos.</p></div>
+        <button class="primario" type="button" data-acao="nova-reserva">Nova reserva</button>
+      </div>
+      <details class="cartao disponibilidade">
+        <summary>Consultar disponibilidade</summary>
+        <form id="disponibilidade" class="filtros">
+          <label>Início<input type="datetime-local" name="inicio" required></label>
+          <label>Fim<input type="datetime-local" name="fim" required></label>
+          <label>Tipo<select name="tipo" data-tipos></select></label>
+          <button type="submit">Consultar</button>
+        </form>
+        <p id="disponiveis" role="status" hidden></p>
+      </details>
+      <div class="cartao">
+        <form id="filtros-agenda" class="filtros" aria-label="Filtros da agenda">
+          <label>Código do recurso<input name="codigoRecurso" placeholder="Ex.: LAB-01"></label>
+          <label>Solicitante<input name="solicitante" placeholder="Nome exato"></label>
+          <button type="submit">Filtrar</button>
+          <button type="reset" class="simples">Limpar</button>
+        </form>
+        <div class="titulo-cartao"><h2>Reservas cadastradas</h2><span class="contador" id="contagem-reservas"></span></div>
+        <div class="rolagem" id="lista-reservas"></div>
+      </div>
+    </section>
+
+    <section id="recursos" aria-labelledby="titulo-recursos" hidden>
+      <div class="abertura">
+        <div><h1 id="titulo-recursos">Recursos</h1><p>Gerencie os espaços e equipamentos que podem ser reservados.</p></div>
+        <button class="primario" type="button" data-acao="novo-recurso">Novo recurso</button>
+      </div>
+      <div class="cartao">
+        <div class="titulo-cartao"><h2>Recursos cadastrados</h2><span class="contador" id="contagem-recursos"></span></div>
+        <div class="rolagem" id="lista-recursos"></div>
+      </div>
+    </section>
+
+    <section id="historico" aria-labelledby="titulo-historico" hidden>
+      <div class="abertura">
+        <div><h1 id="titulo-historico">Histórico de alterações</h1><p>Veja quem fez cada alteração, quando e quais dados mudaram.</p></div>
+      </div>
+      <div class="cartao">
+        <form id="filtros-historico" class="filtros">
+          <label>Entidade<select name="entidade"><option value="">Todas</option><option value="RECURSO">Recurso</option><option value="RESERVA">Reserva</option></select></label>
+          <label>Operação<select name="operacao"><option value="">Todas</option><option value="CRIACAO">Criação</option><option value="EDICAO">Edição</option><option value="EXCLUSAO">Exclusão</option></select></label>
+          <label>Identificador<input name="idEntidade" placeholder="Ex.: LAB-01"></label>
+          <label>Autor<input name="autor" placeholder="Nome exato"></label>
+          <button type="submit">Filtrar</button>
+          <button type="reset" class="simples">Limpar</button>
+        </form>
+        <div class="titulo-cartao"><h2>Alterações registradas</h2><span class="contador" id="contagem-historico"></span></div>
+        <div class="rolagem" id="lista-historico"></div>
+      </div>
+    </section>
+    <footer>Os dados ficam disponíveis enquanto o servidor estiver rodando.</footer>
+  </main>
+
+  <dialog id="editor" aria-labelledby="titulo-editor">
+    <form id="form-editor">
+      <h2 id="titulo-editor"></h2>
+      <div id="campos-editor" class="campos"></div>
+      <p class="mensagem erro" id="erro-editor" role="alert" hidden></p>
+      <div class="acoes">
+        <button type="button" data-fechar>Voltar</button>
+        <button class="primario" id="salvar-editor" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detalhe" aria-labelledby="titulo-detalhe">
+    <h2 id="titulo-detalhe">Detalhes da alteração</h2>
+    <div id="dados-alteracao"></div>
+    <div class="acoes"><button type="button" data-fechar>Fechar</button></div>
+  </dialog>
+
+  <template id="form-recurso">
+    <label>Código<input name="codigo" placeholder="Ex.: LAB-01" required></label>
+    <label>Nome<input name="nome" placeholder="Ex.: Laboratório de Redes" required></label>
+    <label>Tipo<select name="tipo" data-tipos required></select></label>
+    <label>Capacidade<input type="number" name="capacidade" min="1" step="1" value="1" required></label>
+    <label>Estado<select name="ativo"><option value="true">Ativo</option><option value="false">Inativo</option></select></label>
+    <label>Autor da alteração<input name="autor" required></label>
+  </template>
+  <template id="form-reserva">
+    <label>ID da reserva<input name="idReserva" placeholder="Ex.: R-01" required></label>
+    <label>Recurso<select name="codigoRecurso" required></select></label>
+    <label>Início<input type="datetime-local" name="inicio" step="1" required></label>
+    <label>Fim<input type="datetime-local" name="fim" step="1" required></label>
+    <label>Participantes<input type="number" name="participantes" min="1" step="1" value="1" required></label>
+    <label>Solicitante<input name="autor" required></label>
+  </template>
+  <template id="form-autor">
+    <p data-confirmacao></p>
+    <label>Autor da alteração<input name="autor" required></label>
+  </template>
+</body>
+</html>

@@ -1,58 +1,75 @@
-# Projeto do 2º bimestre: Engenharia de Software — UniReserva
+# UniReserva
 
-> **Índice da Entrega Parcial 01:** Consulte o arquivo [`ENTREGAPARCIAL01.md`](./ENTREGAPARCIAL01.md) para o sumário completo e links diretos de todos os entregáveis de planejamento.
+Sistema acadêmico da UEPG para gerenciar recursos e reservas, detectar conflitos de horário e consultar o histórico de alterações. Implementado em JavaScript com Node.js 22 e módulos ES.
 
-**Regra do projeto:** *o agente propõe; o grupo decide e responde.* Agentes são a ferramenta do processo, não o produto.
+## Escopo
 
----
+- **Público:** professores, coordenadores, técnicos de laboratório e estudantes autorizados da UEPG.
+- **Problema:** o agendamento manual de laboratórios, auditórios e equipamentos causa dupla alocação e dificulta validar regras de uso e rastrear alterações.
+- **Fora do escopo:** autenticação institucional, banco de dados externo, cobranças, notificações externas e aplicativo móvel nativo.
 
-## Sobre o nosso sistema
+## Equipe e papéis
 
-**Sistema:** **UniReserva** — Sistema para gestão e agendamento de laboratórios, auditórios e equipamentos da universidade (UEPG), com detecção automática de conflitos de horário, validação de regras específicas por categoria de recurso (via padrão de projeto *Strategy*) e histórico auditável de reservas.
+| Integrante | Perfil e papel no projeto | Justificativa |
+| --- | --- | --- |
+| [Karoline Carvalho Salazar](https://github.com/kcsalazar) | Produto, negociação de escopo e desenvolvimento. Product Owner. | Mantém requisitos e backlog alinhados às necessidades do público da UEPG e conduz a priorização de cada sprint. |
+| [Fernando Miguel Lewitzki Stoppa](https://github.com/B1plos) | Programação, arquitetura e documentação técnica. Arquiteto técnico. | Conduz as decisões registradas nos ADRs e acompanha o uso das camadas e do padrão Strategy. |
+| [Eduardo Marcelo Plovas](https://github.com/EduardoMarceloPlovas) | Coordenação, desenvolvimento e documentação. Scrum Master. | Acompanha impedimentos e organiza a entrega de especificações, testes e demais evidências. |
+| [Felipe Vieira da Rosa](https://github.com/FAVirConta2) | Testes e desenvolvimento. Engenheiro de qualidade. | Acompanha os critérios de aceitação, a rastreabilidade e a regressão antes da integração. |
+| [Nickolas Rodrigues Cabral](https://github.com/NickolasRC) | Programação, integração contínua e auditoria do uso de IA. DevOps e desenvolvedor. | Acompanha a execução do CI e o registro das sessões de agentes para que o grupo consiga revisar seus resultados. |
 
-**Grupo e papéis:**
-- **Karoline Carvalho Salazar** ([@kcsalazar](https://github.com/kcsalazar)) — **Product Owner (PO)** e Desenvolvedora
-- **Fernando Miguel Lewitzki Stoppa** ([@B1plos](https://github.com/B1plos)) — **Arquiteto Técnico** e Desenvolvedor
-- **Eduardo Marcelo Plovas** ([@EduardoMarceloPlovas](https://github.com/EduardoMarceloPlovas)) — **Scrum Master** e Desenvolvedor
-- **Felipe Vieira da Rosa** ([@FAVirConta2](https://github.com/FAVirConta2)) — **Engenheiro de Qualidade (QA)** e Desenvolvedor
-- **Nickolas Rodrigues Cabral** ([@NickolasRC](https://github.com/NickolasRC)) — **DevOps / CI, Auditoria de IA** e Desenvolvedor
+## Como executar
 
-**Como executar:**
+Use uma versão atualizada do **Node.js 22 ou superior**. Na raiz do projeto, escolha o modo de execução:
+
+| Modo | Comando | Onde abrir |
+| --- | --- | --- |
+| Interface web | `npm run web` | [http://127.0.0.1:3000](http://127.0.0.1:3000) |
+| Menu de terminal | `npm start` | No próprio terminal |
+
+No Windows PowerShell, use `npm.cmd run web` ou `npm.cmd start`. Deixe o terminal aberto enquanto usa a interface web. As duas interfaces usam os mesmos serviços e iniciam sessões independentes. Os dados, inclusive o histórico, ficam em memória até encerrar o processo. O autor é identificado pelo nome informado na demonstração.
+
+### Demonstração da mudança surpresa
+
+1. Em **Recursos → Novo recurso**, crie `LAB-01`, um laboratório ativo com capacidade 20. Informe seu nome como autor.
+2. Em **Agenda → Nova reserva**, crie `R-01` para `LAB-01`, das 08h às 10h no dia seguinte. Use o seu nome como solicitante. Tente outra reserva das 09h às 11h no mesmo recurso e confira a recusa por sobreposição.
+3. Edite a reserva `R-01` para terminar às 11h e depois a exclua, informando o mesmo nome de solicitante.
+4. Em **Histórico**, filtre a entidade **Reserva** pelo identificador `R-01`. Confira a criação, a edição e a exclusão. Em **Ver detalhes**, veja autor, data e horário, e os valores gravados antes e depois.
+
+No menu de terminal, as opções **1**, **5**, **7**, **9** e **11** cadastram o recurso, criam, editam e excluem a reserva e consultam o histórico. Informe data e hora em ISO 8601 com fuso, como `2026-12-04T08:00:00-03:00`.
+
+### Testes e lint
+
 ```bash
-# 1. Instalar as dependências (requer Node.js v22+)
 npm ci
-
-# 2. Executar a análise estática de código (ESLint)
 npm run lint
-
-# 3. Executar a suíte de testes automatizados (Unidade e Aceitação)
 npm test
 ```
 
-**Definição de pronto (Definition of Done - DoD):**
-1. A história de usuário está vinculada a pelo menos um requisito funcional (`RF`) ou não funcional (`RNF`) na matriz de rastreabilidade em `specs/requisitos.md`.
-2. Os testes automatizados (unidade e aceitação, cobrindo caminho feliz e exceções) foram escritos antes da implementação (TDD) e passam integralmente via `npm test`.
-3. O código segue a arquitetura em camadas (`domain`, `strategies`, `repositories`, `services`) definida em `docs/arquitetura.md` e nos ADRs em `docs/adr/`.
-4. A verificação estática com ESLint (`npm run lint`) executa com zero erros e zero avisos.
-5. O pipeline de Integração Contínua (`.github/workflows/ci.yml`) no GitHub Actions está verde na branch do Pull Request.
-6. Caso o agente GitHub Copilot tenha sido utilizado na tarefa, a sessão, a decisão humana (aceito/ajustado/rejeitado) e o consumo de créditos foram registrados em `docs/registro-ia.md`.
-7. O Pull Request foi aberto em branch dedicada, preencheu o checklist de `.github/pull_request_template.md` e recebeu revisão e aprovação humana de pelo menos um integrante do grupo diferente do autor.
+No PowerShell, substitua `npm` por `npm.cmd` nos três comandos. Os mesmos comandos rodam no [CI](.github/workflows/ci.yml). O [plano de teste](docs/plano-de-teste.md) relaciona as verificações aos requisitos.
 
----
+## Definição de pronto
+
+1. A história referencia os requisitos e tem critérios verificáveis.
+2. Os testes de aceitação e de regressão passam, incluindo caminho esperado e casos de erro relevantes.
+3. Código e documentação refletem a mesma arquitetura, os requisitos e os ADRs.
+4. ESLint e testes passam no GitHub Actions.
+5. As sessões de IA usadas na tarefa têm registro, com a decisão da revisão humana separada da validação automatizada.
+6. O PR tem checklist preenchido e aprovação de pelo menos outro integrante.
+7. O grupo consegue explicar a implementação e assume responsabilidade pelo código integrado.
 
 ## Entregáveis
 
-| # | Entregável | Onde fica |
-|---|---|---|
-| 0 | Índice da Entrega Parcial 01 | [`ENTREGAPARCIAL01.md`](./ENTREGAPARCIAL01.md) |
-| 1 | Repositório com histórico, branches e PRs de revisão humana | Git e [`docs/convencao-versionamento.md`](./docs/convencao-versionamento.md) |
-| 2 | Spec com RF, RNF, critérios de aceitação e backlog priorizado | [`specs/requisitos.md`](./specs/requisitos.md) e [`specs/backlog.md`](./specs/backlog.md) |
-| 3 | ADR(s) e diagrama de arquitetura | [`docs/adr/`](./docs/adr/) e [`docs/arquitetura.md`](./docs/arquitetura.md) |
-| 4 | Ao menos um padrão de projeto aplicado e justificado (*Strategy*) | [`docs/adr/ADR-002-padrao-strategy-validacao-reservas.md`](./docs/adr/ADR-002-padrao-strategy-validacao-reservas.md) |
-| 5 | Plano de teste, testes automatizados e lint no CI | [`docs/plano-de-teste.md`](./docs/plano-de-teste.md), `test/` e [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) |
-| 6 | Configuração dos agentes: instruções e ao menos 2 agentes | [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) e [`.github/agents/`](./.github/agents/) |
-| 7 | Registro de uso de IA | [`docs/registro-ia.md`](./docs/registro-ia.md) |
-| 8 | Relatório de smells com ao menos uma refatoração de código da IA | [`docs/relatorio-smells.md`](./docs/relatorio-smells.md) |
-| 9 | `README.md` com comandos de execução e definição de pronto | Este arquivo (`README.md`) |
+| Item | Entregável | Evidência |
+| --- | --- | --- |
+| 1 | Histórico, branches, autoria e PRs | [Convenção de versionamento](docs/convencao-versionamento.md) · [Contribuições](docs/convencao-versionamento.md#contribuições-e-revisão) |
+| 2 | Requisitos, mini-spec, histórias e backlog | [Spec](specs/requisitos.md) · [Mini-spec](specs/mini-spec.md) · [Backlog](specs/backlog.md) |
+| 3 | Arquitetura e ADRs | [Diagrama](docs/arquitetura.md) · [ADR-001](docs/adr/ADR-001-arquitetura-nodejs.md) · [ADR-003](docs/adr/ADR-003-historico-centralizado.md) |
+| 4 | Padrão Strategy aplicado | [ADR-002](docs/adr/ADR-002-padrao-strategy-validacao-reservas.md) · [Estratégias](src/strategies/) |
+| 5 | Plano de teste, critérios, suíte e CI | [Plano e E7](docs/plano-de-teste.md) · [Testes](test/) · [CI](.github/workflows/ci.yml) |
+| 6 | Configuração dos agentes e responsabilidade | [Instruções](.github/copilot-instructions.md) · [Implementador](.github/agents/implementador.agent.md) · [Revisor](.github/agents/revisor.agent.md) · [Responsabilidade](docs/convencao-versionamento.md#responsabilidade-pelo-código-integrado) |
+| 7 | Registro de uso de IA | [Registro](docs/registro-ia.md) |
+| 8 | Maus cheiros de código e refatoração | [Relatório](docs/relatorio-smells.md) |
+| 9 | Execução e definição de pronto | [Execução](#como-executar) · [Definição de pronto](#definição-de-pronto) |
 
-*Documentação revisada pela equipe UniReserva para a Entrega Parcial 01.*
+A mudança surpresa está detalhada na [análise de impacto, critérios e estimativa](docs/mudanca-surpresa-historico.md). O [índice E1 a E10](ENTREGAPARCIAL01.md) reúne os entregáveis de planejamento atualizados.

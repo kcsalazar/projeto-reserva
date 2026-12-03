@@ -21,7 +21,7 @@ Aplicaremos o padrão de projeto comportamental **Strategy** (GoF) para encapsul
 - `AuditorioReservaStrategy`: Valida antecedência mínima de 24h e capacidade do auditório.
 - `EquipamentoReservaStrategy`: Valida duração máxima de 8h e limite individual do equipamento.
 
-O serviço `ReservaService` manterá um mapa de estratégias indexado pelo tipo de recurso (permitindo também o registro ou injeção de novas estratégias em tempo de execução, conforme `RNF-04`) e delegará a validação chamando `strategy.validar(reserva, recurso)` antes de confirmar o agendamento.
+A fachada `src/index.js` fornece ao `ReservaService` um mapa de estratégias por tipo. O serviço chama `strategy.validar(dadosReserva, recurso)` antes de confirmar ou editar uma reserva. A injeção de novas políticas é coberta pelo RNF-04.
 
 Esta regra foi espelhada em `.github/copilot-instructions.md`: é proibido utilizar `switch` ou cadeias de `if/else` baseadas em `recurso.tipo` dentro de `ReservaService` para validar regras específicas de categoria.
 
@@ -29,7 +29,7 @@ Esta regra foi espelhada em `.github/copilot-instructions.md`: é proibido utili
 
 - **Positivas:**
   - **Coesão e Testabilidade:** Cada regra de categoria pode ser testada isoladamente em `test/strategy.test.js` com casos de borda específicos (ex.: 4h exatas vs. 4h01min).
-  - **Extensibilidade (`RNF-04`):** Para adicionar uma nova categoria de recurso (ou quando o professor solicitar a "mudança surpresa" na fase final), basta criar uma nova classe Strategy sem alterar a lógica de agendamento em `ReservaService`.
+  - **Extensibilidade (`RNF-04`):** Uma nova categoria pode registrar sua própria Strategy na composição do sistema sem alterar a lógica de agendamento em `ReservaService`.
   - **Prevenção de Code Smells:** Evita métodos longos e alta complexidade ciclomática no serviço principal.
 - **Negativas / trade-offs:**
   - Aumenta o número de arquivos/classes na camada `src/strategies/` (uma classe por categoria de recurso), o que é amplamente compensado pela clareza e isolamento de cada política.
