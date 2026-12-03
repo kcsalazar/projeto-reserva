@@ -9,26 +9,111 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <header class="cabecalho">
-    <div class="barra">
-      <a class="marca" href="/" aria-label="UniReserva, início"><span aria-hidden="true">U</span>UniReserva</a>
-      <nav aria-label="Áreas do sistema">
-        <button type="button" data-pagina="agenda" aria-pressed="true">Agenda</button>
-        <button type="button" data-pagina="recursos" aria-pressed="false">Recursos</button>
-        <button type="button" data-pagina="historico" aria-pressed="false">Histórico</button>
-      </nav>
-    </div>
-  </header>
+  <svg class="definicoes" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icone-inicio" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="icone-agenda" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/></symbol>
+    <symbol id="icone-recursos" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+    <symbol id="icone-historico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 7v5h5m4-4v5l3 2"/></symbol>
+    <symbol id="icone-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icone-seta" viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6"/></symbol>
+    <symbol id="icone-seta-curta" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="icone-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icone-busca" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="icone-camadas" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  </svg>
 
-  <main>
+  <aside class="barra-lateral">
+    <a class="marca" href="#inicio" data-ir="inicio" aria-label="UniReserva, início">
+      <span class="marca-icone"><svg class="icone" aria-hidden="true"><use href="#icone-agenda"/></svg></span>
+      <span>Uni<span class="marca-acento">Reserva</span></span>
+    </a>
+    <nav class="navegacao" aria-label="Áreas do sistema">
+      <a href="#inicio" data-pagina="inicio" aria-current="page"><svg class="icone" aria-hidden="true"><use href="#icone-inicio"/></svg> Início</a>
+      <a href="#agenda" data-pagina="agenda"><svg class="icone" aria-hidden="true"><use href="#icone-agenda"/></svg> Agenda</a>
+      <a href="#recursos" data-pagina="recursos"><svg class="icone" aria-hidden="true"><use href="#icone-recursos"/></svg> Recursos</a>
+      <a href="#historico" data-pagina="historico"><svg class="icone" aria-hidden="true"><use href="#icone-historico"/></svg> Histórico</a>
+    </nav>
+    <div class="nota-sessao">
+      <svg class="icone" aria-hidden="true"><use href="#icone-camadas"/></svg>
+      <div><span>Sessão local</span><p>Os dados ficam em memória enquanto o servidor estiver rodando.</p></div>
+    </div>
+  </aside>
+
+  <main id="conteudo">
     <p class="mensagem" id="mensagem" role="status" hidden></p>
-    <section id="agenda" aria-labelledby="titulo-agenda">
-      <div class="abertura">
-        <div><h1 id="titulo-agenda">Agenda de reservas</h1><p>Consulte e agende laboratórios, auditórios e equipamentos.</p></div>
-        <button class="primario" type="button" data-acao="nova-reserva">Nova reserva</button>
+    <section id="tela-inicio" data-tela="inicio" aria-labelledby="titulo-inicio">
+      <div class="abertura abertura-inicio">
+        <div><h1 id="titulo-inicio" tabindex="-1">Visão geral</h1><p>Acompanhe os recursos e as reservas do campus.</p></div>
+        <time class="data-inicio" id="data-inicio" hidden></time>
       </div>
-      <details class="cartao disponibilidade">
-        <summary>Consultar disponibilidade</summary>
+
+      <div class="destaque">
+        <img class="destaque-foto" src="/campus.webp" alt="" width="1330" height="749" fetchpriority="high">
+        <div class="destaque-texto">
+          <h2>Reserve espaços<br>do campus.</h2>
+          <p>Consulte os horários livres e agende laboratórios, auditórios e equipamentos.</p>
+          <div class="destaque-acoes">
+            <button class="primario destaque-botao" type="button" data-acao="nova-reserva"><svg class="icone" aria-hidden="true"><use href="#icone-mais"/></svg> Nova reserva</button>
+            <a class="destaque-link" href="#agenda" data-ir="agenda">Ver agenda <svg class="icone" aria-hidden="true"><use href="#icone-seta"/></svg></a>
+          </div>
+        </div>
+      </div>
+
+      <dl class="indicadores" aria-label="Resumo da sessão">
+        <div class="indicador cartao">
+          <dt>Recursos ativos<span class="icone-bloco verde" aria-hidden="true"><svg class="icone"><use href="#icone-recursos"/></svg></span></dt>
+          <dd id="inicio-recursos">—</dd>
+        </div>
+        <div class="indicador cartao">
+          <dt>Reservas futuras<span class="icone-bloco azul" aria-hidden="true"><svg class="icone"><use href="#icone-agenda"/></svg></span></dt>
+          <dd id="inicio-reservas">—</dd>
+        </div>
+        <div class="indicador cartao">
+          <dt>Alterações registradas<span class="icone-bloco areia" aria-hidden="true"><svg class="icone"><use href="#icone-historico"/></svg></span></dt>
+          <dd id="inicio-eventos">—</dd>
+        </div>
+      </dl>
+
+      <div class="grade-inicio">
+        <section class="cartao painel-reservas" aria-labelledby="titulo-proximas">
+          <div class="painel-cabecalho">
+            <h2 id="titulo-proximas">Próximas reservas</h2>
+            <a class="atalho-texto" href="#agenda" data-ir="agenda">Ver todas <svg class="icone" aria-hidden="true"><use href="#icone-seta"/></svg></a>
+          </div>
+          <p class="carregando" id="carregando-reservas">Carregando reservas…</p>
+          <div class="estado-vazio" id="sem-proximas" hidden>
+            <span class="icone-bloco verde"><svg class="icone" aria-hidden="true"><use href="#icone-agenda"/></svg></span>
+            <p>Nenhuma reserva futura.</p>
+            <small>Use “Nova reserva” para agendar um recurso.</small>
+          </div>
+          <ul class="proximas" id="proximas-reservas" hidden></ul>
+        </section>
+
+        <section class="cartao painel-acoes" aria-labelledby="titulo-acoes">
+          <div class="painel-cabecalho"><h2 id="titulo-acoes">Acesso rápido</h2></div>
+          <a class="atalho" href="#agenda" data-ir="agenda" data-abrir-disponibilidade>
+            <span class="icone-bloco verde"><svg class="icone" aria-hidden="true"><use href="#icone-busca"/></svg></span>
+            <span>Consultar disponibilidade</span><svg class="icone seta" aria-hidden="true"><use href="#icone-seta-curta"/></svg>
+          </a>
+          <button class="atalho" type="button" data-acao="novo-recurso">
+            <span class="icone-bloco azul"><svg class="icone" aria-hidden="true"><use href="#icone-mais"/></svg></span>
+            <span>Cadastrar recurso</span><svg class="icone seta" aria-hidden="true"><use href="#icone-seta-curta"/></svg>
+          </button>
+          <a class="atalho" href="#historico" data-ir="historico">
+            <span class="icone-bloco areia"><svg class="icone" aria-hidden="true"><use href="#icone-historico"/></svg></span>
+            <span>Consultar histórico</span><svg class="icone seta" aria-hidden="true"><use href="#icone-seta-curta"/></svg>
+          </a>
+        </section>
+      </div>
+    </section>
+
+    <section id="tela-agenda" data-tela="agenda" aria-labelledby="titulo-agenda">
+      <div class="abertura">
+        <div><h1 id="titulo-agenda" tabindex="-1">Agenda de reservas</h1><p>Consulte e agende laboratórios, auditórios e equipamentos.</p></div>
+        <button class="primario" type="button" data-acao="nova-reserva"><svg class="icone" aria-hidden="true"><use href="#icone-mais"/></svg> Nova reserva</button>
+      </div>
+      <details class="cartao disponibilidade" id="painel-disponibilidade">
+        <summary><span class="icone-bloco verde"><svg class="icone" aria-hidden="true"><use href="#icone-busca"/></svg></span> Consultar disponibilidade <svg class="icone seta" aria-hidden="true"><use href="#icone-seta-curta"/></svg></summary>
         <form id="disponibilidade" class="filtros">
           <label>Início<input type="datetime-local" name="inicio" required></label>
           <label>Fim<input type="datetime-local" name="fim" required></label>
@@ -38,34 +123,35 @@
         <p id="disponiveis" role="status" hidden></p>
       </details>
       <div class="cartao">
+        <div class="titulo-cartao"><h2>Reservas cadastradas</h2><span class="contador" id="contagem-reservas"></span></div>
         <form id="filtros-agenda" class="filtros" aria-label="Filtros da agenda">
           <label>Código do recurso<input name="codigoRecurso" placeholder="Ex.: LAB-01"></label>
           <label>Solicitante<input name="solicitante" placeholder="Nome exato"></label>
           <button type="submit">Filtrar</button>
           <button type="reset" class="simples">Limpar</button>
         </form>
-        <div class="titulo-cartao"><h2>Reservas cadastradas</h2><span class="contador" id="contagem-reservas"></span></div>
-        <div class="rolagem" id="lista-reservas"></div>
+        <div class="rolagem" id="lista-reservas" role="region" aria-label="Lista de reservas" tabindex="0"></div>
       </div>
     </section>
 
-    <section id="recursos" aria-labelledby="titulo-recursos" hidden>
+    <section id="tela-recursos" data-tela="recursos" aria-labelledby="titulo-recursos" hidden>
       <div class="abertura">
-        <div><h1 id="titulo-recursos">Recursos</h1><p>Gerencie os espaços e equipamentos que podem ser reservados.</p></div>
-        <button class="primario" type="button" data-acao="novo-recurso">Novo recurso</button>
+        <div><h1 id="titulo-recursos" tabindex="-1">Recursos</h1><p>Gerencie os espaços e equipamentos que podem ser reservados.</p></div>
+        <button class="primario" type="button" data-acao="novo-recurso"><svg class="icone" aria-hidden="true"><use href="#icone-mais"/></svg> Novo recurso</button>
       </div>
       <div class="cartao">
         <div class="titulo-cartao"><h2>Recursos cadastrados</h2><span class="contador" id="contagem-recursos"></span></div>
-        <div class="rolagem" id="lista-recursos"></div>
+        <div class="rolagem" id="lista-recursos" role="region" aria-label="Lista de recursos" tabindex="0"></div>
       </div>
     </section>
 
-    <section id="historico" aria-labelledby="titulo-historico" hidden>
+    <section id="tela-historico" data-tela="historico" aria-labelledby="titulo-historico" hidden>
       <div class="abertura">
-        <div><h1 id="titulo-historico">Histórico de alterações</h1><p>Veja quem fez cada alteração, quando e quais dados mudaram.</p></div>
+        <div><h1 id="titulo-historico" tabindex="-1">Histórico de alterações</h1><p>Veja quem fez cada alteração, quando e quais dados mudaram.</p></div>
       </div>
       <div class="cartao">
-        <form id="filtros-historico" class="filtros">
+        <div class="titulo-cartao"><h2>Alterações registradas</h2><span class="contador" id="contagem-historico"></span></div>
+        <form id="filtros-historico" class="filtros" aria-label="Filtros do histórico">
           <label>Entidade<select name="entidade"><option value="">Todas</option><option value="RECURSO">Recurso</option><option value="RESERVA">Reserva</option></select></label>
           <label>Operação<select name="operacao"><option value="">Todas</option><option value="CRIACAO">Criação</option><option value="EDICAO">Edição</option><option value="EXCLUSAO">Exclusão</option></select></label>
           <label>Identificador<input name="idEntidade" placeholder="Ex.: LAB-01"></label>
@@ -73,11 +159,10 @@
           <button type="submit">Filtrar</button>
           <button type="reset" class="simples">Limpar</button>
         </form>
-        <div class="titulo-cartao"><h2>Alterações registradas</h2><span class="contador" id="contagem-historico"></span></div>
-        <div class="rolagem" id="lista-historico"></div>
+        <div class="rolagem" id="lista-historico" role="region" aria-label="Lista de alterações" tabindex="0"></div>
       </div>
     </section>
-    <footer>Os dados ficam disponíveis enquanto o servidor estiver rodando.</footer>
+    <footer class="rodape-movel">Os dados desta sessão ficam em memória enquanto o servidor estiver rodando.</footer>
   </main>
 
   <dialog id="editor" aria-labelledby="titulo-editor">

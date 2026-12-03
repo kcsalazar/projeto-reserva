@@ -5,9 +5,10 @@ import { resolve } from 'node:path';
 import { criarSistema } from './index.js';
 
 const arquivos = new Map([
-  ['/', ['index.html', 'text/html']],
-  ['/app.js', ['app.js', 'text/javascript']],
-  ['/style.css', ['style.css', 'text/css']],
+  ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
+  ['/style.css', ['style.css', 'text/css; charset=utf-8']],
+  ['/campus.webp', ['campus.webp', 'image/webp']],
 ]);
 
 function responder(resposta, status, dados) {
@@ -61,7 +62,7 @@ export function criarServidorWeb() {
     if (arquivo) {
       try {
         const bytes = await readFile(new URL('../web/' + arquivo[0], import.meta.url));
-        resposta.writeHead(200, { 'Content-Type': arquivo[1] + '; charset=utf-8' });
+        resposta.writeHead(200, { 'Content-Type': arquivo[1] });
         resposta.end(bytes);
       } catch {
         responder(resposta, 500, { erro: 'Falha ao abrir a interface.' });

@@ -12,6 +12,9 @@ const formEditor = document.querySelector('#form-editor');
 const filtrosAgenda = document.querySelector('#filtros-agenda');
 const filtrosHistorico = document.querySelector('#filtros-historico');
 const detalhe = document.querySelector('#detalhe');
+const telas = new Map([...document.querySelectorAll('[data-tela]')].map((tela) =>
+  [tela.dataset.tela, tela]));
+const navegacao = [...document.querySelectorAll('[data-pagina]')];
 let recursos = [];
 let acaoAtual;
 
@@ -48,6 +51,13 @@ function valores(formulario) {
 
 function filtros(formulario) {
   return Object.fromEntries(Object.entries(valores(formulario)).filter(([, valor]) => valor));
+}
+
+function consultarLista(caminho, formulario, listaCompleta) {
+  const filtro = filtros(formulario);
+  return listaCompleta && Object.keys(filtro).length === 0
+    ? listaCompleta
+    : api(caminho, { filtro });
 }
 
 function dataLocal(iso) {
@@ -133,8 +143,8 @@ function renderizarReservas(reservas) {
     'Nenhuma reserva encontrada.');
 }
 
-async function atualizarAgenda() {
-  const lista = await api('reservas', { filtro: filtros(filtrosAgenda) });
+async function atualizarAgenda(listaCompleta) {
+  const lista = await consultarLista('reservas', filtrosAgenda, listaCompleta);
   renderizarReservas(lista);
 }
 
@@ -159,10 +169,10 @@ function mostrarDetalhe(evento) {
   detalhe.showModal();
 }
 
-async function atualizarHistorico() {
-  const eventos = await api('historico', { filtro: filtros(filtrosHistorico) });
+async function atualizarHistorico(listaCompleta) {
+  const eventos = await consultarLista('historico', filtrosHistorico, listaCompleta);
   document.querySelector('#contagem-historico').textContent = eventos.length;
-  const linhas = eventos.reverse().map((item) => [
+  const linhas = eventos.toReversed().map((item) => [
     formatoData.format(new Date(item.quando)), item.autor,
     etiqueta(operacoes[item.operacao], { EDICAO: 'edicao', EXCLUSAO: 'exclusao' }[item.operacao]),
     entidades[item.entidade] + ' · ' + item.idEntidade,
@@ -172,10 +182,38 @@ async function atualizarHistorico() {
     ['Quando', 'Autor', 'Operação', 'Item', 'Detalhes'], linhas, 'Nenhuma alteração encontrada.');
 }
 
+function renderizarInicio(reservas, eventos) {
+  const agora = Date.now();
+  const futuras = reservas.filter((reserva) =>
+    reserva.status === 'CONFIRMADA' && Date.parse(reserva.inicio) >= agora);
+  document.querySelector('#inicio-recursos').textContent = recursos.filter((recurso) => recurso.ativo).length;
+  document.querySelector('#inicio-reservas').textContent = futuras.length;
+  document.querySelector('#inicio-eventos').textContent = eventos.length;
+
+  const nomes = new Map(recursos.map((recurso) => [recurso.codigo, recurso.nome]));
+  const lista = document.querySelector('#proximas-reservas');
+  lista.replaceChildren(...futuras.slice(0, 4).map((reserva) => {
+    const item = elemento('li');
+    const etiquetaHorario = etiqueta(formatoData.format(new Date(reserva.inicio)), 'neutra');
+    const informacao = elemento('div');
+    informacao.append(elemento('p', nomes.get(reserva.codigoRecurso) ?? reserva.codigoRecurso),
+      elemento('small', reserva.idReserva + ' · ' + reserva.solicitante));
+    item.append(etiquetaHorario, informacao);
+    return item;
+  }));
+  document.querySelector('#carregando-reservas').hidden = true;
+  document.querySelector('#sem-proximas').hidden = futuras.length > 0;
+  lista.hidden = futuras.length === 0;
+}
+
 async function atualizar() {
-  recursos = await api('recursos');
+  const [listaRecursos, reservas, eventos] = await Promise.all([
+    api('recursos'), api('reservas'), api('historico'),
+  ]);
+  recursos = listaRecursos;
   renderizarRecursos();
-  await Promise.all([atualizarAgenda(), atualizarHistorico()]);
+  renderizarInicio(reservas, eventos);
+  await Promise.all([atualizarAgenda(reservas), atualizarHistorico(eventos)]);
 }
 
 function abrirEditor(titulo, modelo, enviar, botao = 'Salvar') {
@@ -206,7 +244,7 @@ function abrirRecurso(item) {
 function abrirReserva(item) {
   const ativos = recursos.filter((recurso) => recurso.ativo || recurso.codigo === item?.codigoRecurso);
   if (!ativos.length) {
-    document.querySelector('[data-pagina="recursos"]').click();
+    irPara('recursos');
     mensagem('#mensagem', 'Cadastre um recurso ativo antes de criar uma reserva.', true);
     return;
   }
@@ -257,22 +295,61 @@ formEditor.addEventListener('submit', async (evento) => {
   }
 });
 
-const paginas = [...document.querySelectorAll('[data-pagina]')];
-for (const botao of paginas) {
-  botao.addEventListener('click', () => {
-    for (const aba of paginas) {
-      const ativa = aba === botao;
-      aba.setAttribute('aria-pressed', String(ativa));
-      document.getElementById(aba.dataset.pagina).hidden = !ativa;
+function mostrarTela(pagina, focar = false) {
+  const tela = telas.get(pagina) ?? telas.get('inicio');
+  const mudou = tela.hidden;
+  for (const secao of telas.values()) secao.hidden = secao !== tela;
+  for (const link of navegacao) {
+    if (link.dataset.pagina === tela.dataset.tela) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  const titulo = tela.querySelector('h1');
+  document.title = titulo.textContent + ' · UniReserva';
+  if (mudou) mensagem('#mensagem', '');
+  if (mudou && focar) {
+    window.scrollTo({ top: 0 });
+    titulo.focus({ preventScroll: true });
+  }
+}
+
+function irPara(pagina) {
+  const rota = '#' + pagina;
+  if (window.location.hash !== rota) window.history.pushState(null, '', rota);
+  mostrarTela(pagina, true);
+}
+
+for (const link of document.querySelectorAll('[data-pagina], [data-ir]')) {
+  link.addEventListener('click', (evento) => {
+    if (evento.defaultPrevented || evento.ctrlKey || evento.metaKey || evento.altKey || evento.shiftKey) return;
+    evento.preventDefault();
+    irPara(link.dataset.pagina ?? link.dataset.ir);
+    if (link.hasAttribute('data-abrir-disponibilidade')) {
+      const painel = document.querySelector('#painel-disponibilidade');
+      painel.open = true;
+      painel.querySelector('summary').focus();
     }
-    mensagem('#mensagem', '');
   });
 }
+window.addEventListener('hashchange', () => mostrarTela(window.location.hash.slice(1), true));
+mostrarTela(window.location.hash.slice(1));
+
+const dataInicio = document.querySelector('#data-inicio');
+const hoje = new Date();
+dataInicio.textContent = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long', day: 'numeric', month: 'long',
+}).format(hoje);
+dataInicio.dateTime = dataLocal(hoje.toISOString()).slice(0, 10);
+dataInicio.hidden = false;
+
 for (const botao of document.querySelectorAll('[data-fechar]')) {
   botao.addEventListener('click', () => botao.closest('dialog').close());
 }
-document.querySelector('[data-acao="novo-recurso"]').addEventListener('click', () => abrirRecurso());
-document.querySelector('[data-acao="nova-reserva"]').addEventListener('click', () => abrirReserva());
+for (const botao of document.querySelectorAll('[data-acao="novo-recurso"]')) {
+  botao.addEventListener('click', () => abrirRecurso());
+}
+for (const botao of document.querySelectorAll('[data-acao="nova-reserva"]')) {
+  botao.addEventListener('click', () => abrirReserva());
+}
 
 for (const [formulario, atualizarLista] of [
   [filtrosAgenda, atualizarAgenda], [filtrosHistorico, atualizarHistorico],
@@ -300,4 +377,7 @@ document.querySelector('#disponibilidade').addEventListener('submit', async (eve
     mensagem('#disponiveis', erro.message, true);
   }
 });
-atualizar().catch((erro) => mensagem('#mensagem', erro.message, true));
+atualizar().catch((erro) => {
+  document.querySelector('#carregando-reservas').textContent = 'Não foi possível carregar as reservas.';
+  mensagem('#mensagem', erro.message, true);
+});
